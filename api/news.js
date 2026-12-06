@@ -54,17 +54,37 @@ async function load(src) {
   } finally { clearTimeout(timer); }
 }
 
+// --- Důležitost: kolik redakcí píše o stejném tématu + síla tématu + čerstvost ---
+const STOP = new Set('jsou byla bylo bude podle proti kvuli jeho jeji jejich ktery ktera ktere ktery mezi tento tato toto take jako jeste uz pres pred nebo nove nova novy roku letos tisic milion miliard procent korun dolaru'.split(' '));
+const words = (t) => new Set(fold(t).split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w)).map((w) => w.slice(0, 5)));
+const similar = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 2 && n / Math.min(a.size, b.size) >= 0.4; };
+const HOT = /\b(cnb|fed|ecb|urokov\w* sazb\w*|sazb\w*|inflac\w*|hdp|recese?|recesi|krach\w*|propad\w*|prudce|rekord\w*|bitcoin\w*|rozpoct\w*|schod\w*|cla|clo|celni\w*|dan\w*|zdraz\w*|zlevn\w*|hypotek\w*|burz\w*|wall street|krypto\w*|kurz\w*)\b/g;
+const HALF_LIFE_H = 8; // za 8 hodin klesne skóre na polovinu -> zprávy se průběžně střídají
+
+function rank(all) {
+  const now = Date.now();
+  const sorted = all.slice().sort((a, b) => (Date.parse(b.d) || 0) - (Date.parse(a.d) || 0));
+  const groups = [];
+  for (const i of sorted) {
+    const w = words(i.t);
+    const g = groups.find((g) => similar(g.w, w));
+    if (g) { if (!g.src.has(i.s)) g.src.add(i.s); g.n++; } else groups.push({ i, w, src: new Set([i.s]), n: 1 });
+  }
+  return groups.map((g) => {
+    const age = Math.max(0, (now - (Date.parse(g.i.d) || now - 864e5)) / 36e5);
+    const hot = Math.min(3, (fold(g.i.t).match(HOT) || []).length);
+    const score = (1 + 1.5 * (g.src.size - 1) + 0.6 * hot + 0.3 * g.i.c.length) * Math.pow(0.5, age / HALF_LIFE_H);
+    return Object.assign({}, g.i, { k: g.src.size, o: [...g.src].filter((s) => s !== g.i.s).slice(0, 4), p: Math.round(score * 1000) / 1000 });
+  }).sort((a, b) => b.p - a.p);
+}
+
 module.exports = async (req, res) => {
   const results = await Promise.allSettled(SOURCES.map(load));
-  const seen = new Set();
-  const week = Date.now() - 7 * 864e5;
-  const items = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
-    .filter((i) => !i.d || Date.parse(i.d) > week)
-    .sort((a, b) => (Date.parse(b.d) || 0) - (Date.parse(a.d) || 0))
-    .filter((i) => { const k = fold(i.t).replace(/\W+/g, ''); if (seen.has(k)) return false; seen.add(k); return true; })
-    .slice(0, 60);
+  const cutoff = Date.now() - 3 * 864e5;
+  const items = rank(results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+    .filter((i) => !i.d || Date.parse(i.d) > cutoff)).slice(0, 60);
   const sources = SOURCES.map((s, i) => ({ n: s.n, ok: results[i].status === 'fulfilled' }));
   if (!sources.some((s) => s.ok)) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({ error: 'sources', sources }); }
-  res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
   return res.status(200).json({ at: new Date().toISOString(), items, sources });
 };

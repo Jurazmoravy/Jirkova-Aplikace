@@ -92,7 +92,23 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .chev{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(226,96,63,.1);color:var(--acc)}
 .chev svg,.nref svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .news.closed .chev svg{transform:rotate(-90deg)}
-.news.closed .nbody{display:none}
+.nbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.nin{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.news.closed .nbody{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),visibility 0s .34s}
+.nfs{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.nfs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.nfs:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:50%}
+.news.full{position:fixed;inset:0;z-index:40;border-radius:0;border:0;display:flex;flex-direction:column;background:rgba(253,248,244,.94);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);animation:fsIn .3s cubic-bezier(.2,.8,.2,1)}
+.news.full .nh{padding-top:10px}
+.news.full .nt{font-size:24px}
+.news.full .chev{display:none}
+.news.full .nbody{flex:1;min-height:0}
+.news.full .nin{height:100%}
+.news.full .nlist{flex:1;max-height:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+.news.full .ni{padding:15px max(18px,calc((100% - 720px)/2))}
+@keyframes fsIn{from{opacity:0;transform:translateY(28px) scale(.98)}}
+.nk{display:inline-block;margin:7px 6px 0 0;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--acc);color:#fff}
+.ni.top .ntt{font-size:17px}
 .nref{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
 .nf{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 12px;scrollbar-width:none}
 .nf::-webkit-scrollbar{display:none}
@@ -113,7 +129,7 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .sk{padding:15px 18px;border-bottom:1px solid rgba(42,33,28,.07)}
 .sk i{display:block;height:11px;border-radius:6px;background:rgba(42,33,28,.07);margin:7px 0}
 .nsrc{padding:12px 18px 14px;font-size:12px;color:var(--mut)}
-@media(prefers-reduced-motion:reduce){.chev svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.chev svg,.nbody,.news.closed .nbody{transition:none}.news.full{animation:none}}
 .foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
 .foot button{background:none;border:0;color:var(--acc);font-size:15px;min-height:44px;cursor:pointer;padding:0 4px}
@@ -225,7 +241,7 @@ async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){ent
  }finally{busy=false}}
 function open(){unlocked=true;msg='';mode='enter';route()}
 function lock(){if(!pinRec)return;unlocked=false;mode='enter';entry='';msg='';closeSheet();route()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>60000)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>60000)lock();else if(unlocked&&document.getElementById('nlist'))loadNews(false)});
 
 /* ---------- Obrázky ---------- */
 const svgP=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7bff" stop-opacity=".9"/><stop offset="1" stop-color="#3d7bff" stop-opacity=".25"/></linearGradient></defs>${[[210,150],[244,120],[278,170],[312,90],[346,60],[380,30]].map(([x,y],i)=>`<rect x="${x}" y="${y+40}" width="28" height="${260-y}" rx="5" fill="url(#gp)" opacity="${.45+i*.1}"/><rect x="${x}" y="${y+40}" width="28" height="4" rx="2" fill="#9bbcff"/>`).join('')}<path d="M190 220 L224 196 L258 206 L292 150 L326 128 L360 96 L394 70" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="394" cy="70" r="6" fill="#fff"/></svg>`;
@@ -259,19 +275,26 @@ const pillsHTML=(list,pre)=>`<nav class="wrap pills" aria-label="Oblasti">${list
 
 /* ---------- Zprávy ---------- */
 const NEWS_CATS=[['vse','Vše'],['krypto','Kryptoměny'],['akcie','Akcie'],['ekonomika','Ekonomika']],CATN={krypto:'Kryptoměny',akcie:'Akcie',ekonomika:'Ekonomika'};
+const FS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>',FSX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',REF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg>';
-let newsUi=Object.assign({open:true,f:'vse'},LS.get('jiri-news-ui')||{}),news=LS.get('jiri-news'),newsBusy=false,newsErr=false;
+let newsUi=Object.assign({open:true,f:'vse'},LS.get('jiri-news-ui')||{}),news=LS.get('jiri-news'),newsBusy=false,newsErr=false,newsFull=false;
+const redakce=n=>n+(n<5?' redakce':' redakcí');
 const hm=iso=>{const d=new Date(iso),t=new Date();const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?tm:d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+tm};
 const rel=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/60000);if(isNaN(m))return'';if(m<1)return'právě teď';if(m<60)return`před ${m} min`;if(m<1440)return`před ${Math.round(m/60)} h`;return new Date(iso).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})};
-const newsHTML=()=>`<section class="nwrap wrap" aria-label="Finanční zprávy"><div class="news${newsUi.open?'':' closed'}" id="news"><div class="nh"><button class="ntog" data-n="tog" aria-expanded="${newsUi.open}" aria-controls="nbody"><span class="live" aria-hidden="true"></span><span class="nt">Zprávy</span><span class="nst" id="nst" aria-live="polite"></span><span class="chev">${DOWN}</span></button><button class="nref" data-n="ref" aria-label="Obnovit zprávy">${REF}</button></div>
- <div class="nbody" id="nbody"><div class="nf" role="group" aria-label="Filtr zpráv">${NEWS_CATS.map(([k,n])=>`<button data-nf="${k}" aria-pressed="${newsUi.f===k}">${n}</button>`).join('')}</div><div class="nlist" id="nlist"></div></div></div></section>`;
+const newsHTML=()=>`<section class="nwrap wrap" aria-label="Finanční zprávy"><div class="news${newsUi.open?'':' closed'}" id="news"><div class="nh"><button class="ntog" data-n="tog" aria-expanded="${newsUi.open}" aria-controls="nbody"><span class="live" aria-hidden="true"></span><span class="nt">Zprávy</span><span class="nst" id="nst" aria-live="polite"></span><span class="chev">${DOWN}</span></button><button class="nref" data-n="ref" aria-label="Obnovit zprávy">${REF}</button><button class="nfs" data-n="fs" aria-label="Zprávy na celou obrazovku">${FS}</button></div>
+ <div class="nbody" id="nbody"><div class="nin"><div class="nf" role="group" aria-label="Filtr zpráv">${NEWS_CATS.map(([k,n])=>`<button data-nf="${k}" aria-pressed="${newsUi.f===k}">${n}</button>`).join('')}</div><div class="nlist" id="nlist"></div></div></div></div></section>`;
 function renderNews(){const L=document.getElementById('nlist'),S=document.getElementById('nst');if(!L)return;
  S.textContent=newsBusy?'Načítám…':news?`Aktualizováno ${hm(news.at)}${newsErr?' · bez připojení':''}`:newsErr?'Nedostupné':'';
  if(!news){L.innerHTML=newsErr?'<div class="nmsg">Zprávy se teď nepodařilo načíst.<button class="lk" data-n="ref">Zkusit znovu</button></div>':'<div class="sk"><i style="width:28%"></i><i></i><i style="width:72%"></i></div>'.repeat(4);return}
  const it=news.items.filter(i=>/^https:\/\//.test(i.l)&&(newsUi.f==='vse'||(i.c||[]).includes(newsUi.f)));
- L.innerHTML=(it.map(i=>`<a class="ni" href="${esc(i.l)}" target="_blank" rel="noopener noreferrer"><span class="nm"><b>${esc(i.s)}</b>${i.d?' · '+esc(rel(i.d)):''}</span><span class="ntt">${esc(i.t)}</span>${(i.c||[]).filter(c=>CATN[c]).map(c=>`<span class="ntg t-${c}">${CATN[c]}</span>`).join('')}</a>`).join('')||'<div class="nmsg">V této kategorii teď nic nového není.</div>')
-  +`<div class="nsrc">Zdroje: ${esc((news.sources||[]).filter(x=>x.ok).map(x=>x.n).join(', '))}</div>`}
-async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Date.parse(news.got||0)<600000){renderNews();return}
+ const st=L.scrollTop;L.innerHTML=(it.map((i,n)=>`<a class="ni${n<3?' top':''}" href="${esc(i.l)}" target="_blank" rel="noopener noreferrer"><span class="nm"><b>${esc(i.s)}</b>${i.d?' · '+esc(rel(i.d)):''}</span><span class="ntt">${esc(i.t)}</span>${i.k>1?`<span class="nk" title="${esc((i.o||[]).join(', '))}">Píše o tom ${redakce(+i.k)}</span>`:''}${(i.c||[]).filter(c=>CATN[c]).map(c=>`<span class="ntg t-${c}">${CATN[c]}</span>`).join('')}</a>`).join('')||'<div class="nmsg">V této kategorii teď nic nového není.</div>')
+  +`<div class="nsrc">Seřazeno podle důležitosti: kolik redakcí o tématu píše, jak závažné je a jak je čerstvé. Starší zprávy postupně klesají. Zdroje: ${esc((news.sources||[]).filter(x=>x.ok).map(x=>x.n).join(', '))}</div>`;L.scrollTop=st}
+function setFull(on){const N=document.getElementById('news');newsFull=!!on&&!!N;document.body.style.overflow=newsFull?'hidden':'';if(!N)return;
+ if(newsFull&&!newsUi.open){newsUi.open=true;LS.set('jiri-news-ui',newsUi);N.classList.remove('closed');N.querySelector('.ntog').setAttribute('aria-expanded',true)}
+ N.classList.toggle('full',newsFull);const b=N.querySelector('.nfs');b.innerHTML=newsFull?FSX:FS;b.setAttribute('aria-label',newsFull?'Zavřít celou obrazovku':'Zprávy na celou obrazovku');
+ N.setAttribute('role',newsFull?'dialog':'');N.setAttribute('aria-modal',newsFull?'true':'false');if(newsFull)N.setAttribute('aria-label','Finanční zprávy');b.focus()}
+setInterval(()=>{if(!document.hidden&&unlocked&&document.getElementById('nlist'))loadNews(false)},60000);
+async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Date.parse(news.got||0)<300000){renderNews();return}
  newsBusy=true;renderNews();
  try{const r=await fetch('/api/news',{cache:force?'no-store':'default'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.items))throw 0;j.got=new Date().toISOString();news=j;newsErr=false;LS.set('jiri-news',j)}catch(_){newsErr=true}
  newsBusy=false;renderNews()}
@@ -284,7 +307,7 @@ function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance';
  app.innerHTML=`<main class="world w-n"><header class="top"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button><div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1></div></header>${fin?newsHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
  document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}}
 
-function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
+function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
 function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
 function findSec(id){const k=cur();return k&&state[k].secs.find(s=>s.id===id)}
 
@@ -338,13 +361,13 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
   else if(a==='back'){mode='enter';entry='';lockView()}
   return}
  if(!unlocked)return;
- const nb=e.target.closest('[data-n]');if(nb){if(nb.dataset.n==='tog'){newsUi.open=!newsUi.open;LS.set('jiri-news-ui',newsUi);document.getElementById('news').classList.toggle('closed',!newsUi.open);nb.setAttribute('aria-expanded',newsUi.open)}else loadNews(true);return}
+ const nb=e.target.closest('[data-n]');if(nb){if(nb.dataset.n==='fs')setFull(!newsFull);else if(nb.dataset.n==='tog'){if(newsFull)return;newsUi.open=!newsUi.open;LS.set('jiri-news-ui',newsUi);document.getElementById('news').classList.toggle('closed',!newsUi.open);nb.setAttribute('aria-expanded',newsUi.open)}else loadNews(true);return}
  const nf=e.target.closest('[data-nf]');if(nf){newsUi.f=nf.dataset.nf;LS.set('jiri-news-ui',newsUi);document.querySelectorAll('[data-nf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.nf===newsUi.f));renderNews();document.getElementById('nlist').scrollTop=0;return}
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
  const f=e.target.closest('[data-f]');if(f){const x=f.dataset.f;if(x==='backup')backupSheet();if(x==='restore')restoreSheet();if(x==='lock')lock();if(x==='pin'){changing=true;unlocked=false;mode='set';entry='';msg='';lockView()}return}
  const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(!unlocked&&!e.metaKey&&!e.ctrlKey){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();if(newsFull)setFull(false)}if(!unlocked&&!e.metaKey&&!e.ctrlKey){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del')}});
 window.addEventListener('hashchange',route);
 route();
 if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
