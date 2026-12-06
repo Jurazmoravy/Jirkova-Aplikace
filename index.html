@@ -9,6 +9,9 @@
 :root{--p-bg:#111317;--p-card:#1c1f26;--p-line:#2a2e37;--p-ink:#f3f5f8;--p-mut:#9aa3b2;--p-acc:#3d7bff;--n-bg:#fbf6ef;--n-card:#fff;--n-line:#efe6dc;--n-ink:#2a211c;--n-mut:#8a7b70;--n-acc:#e2603f;--n-sup:#7fa37a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* nic se nedá omylem označit; psát a vkládat jde jen do políček */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .top.slim{padding-bottom:16px}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--p-bg);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -210,7 +213,7 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .spz{display:inline-flex;align-items:stretch;border:2px solid #2a211c;border-radius:6px;background:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;overflow:hidden;font-variant-numeric:tabular-nums}
 .spz i{font-style:normal;background:#1f4fbf;color:#fff;font-size:9px;letter-spacing:0;display:flex;align-items:flex-end;padding:0 4px 3px}
 .spz{padding-right:9px}.spz i{margin-right:8px}
-.vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.04em;-webkit-user-select:all;user-select:all;color:var(--ink);font-size:12.5px}
+.vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--ink);font-size:12.5px}
 .vin small{font-family:-apple-system,system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--mut);margin-right:6px;letter-spacing:.06em}
 .atot{text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid rgba(42,33,28,.08)}
 .abar{display:flex;gap:3px;height:10px;margin:10px 0 12px}
