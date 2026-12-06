@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><title>Jiřího život</title><style id="css">
+/* VOICE everyday, personal: calm, clean, native iOS feel
+   IDEA two doors into two lives; behind each a grouped iOS-style notebook
+   PICTURE home screen split in two halves, each a drawn scene: rising city of bars vs. sun over hills
+   COLOUR Podnikatel: graphite #111317, cobalt #3d7bff; NePodnikatel: warm paper #fbf6ef, coral #e2603f, sage #7fa37a
+   TYPE system SF (-apple-system) with Inter fallback, heavy titles
+   LAYOUT phone: halves stacked; laptop: halves side by side; inside, one 720px column of grouped cards */
+:root{--p-bg:#111317;--p-card:#1c1f26;--p-line:#2a2e37;--p-ink:#f3f5f8;--p-mut:#9aa3b2;--p-acc:#3d7bff;--n-bg:#fbf6ef;--n-card:#fff;--n-line:#efe6dc;--n-ink:#2a211c;--n-mut:#8a7b70;--n-acc:#e2603f;--n-sup:#7fa37a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--p-bg);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+#app{height:100%}
+.home{height:100%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);position:relative}
+@media(min-width:800px){.home{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.door{position:relative;overflow:hidden;border:0;margin:0;text-align:left;cursor:pointer;padding:calc(env(safe-area-inset-top,0px) + 28px) max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.door.p{background:var(--p-bg);color:var(--p-ink)}
+.door.n{background:var(--n-bg);color:var(--n-ink);padding-top:28px}
+@media(min-width:800px){.door.n{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}}
+.door svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.door .tx{position:relative;z-index:1;max-width:22ch}
+.door h2{font-size:clamp(36px,9vw,56px);line-height:1.02;letter-spacing:-.03em;margin:0;font-weight:800}
+.door .sub{margin:10px 0 0;font-size:16px;opacity:.72}
+.door .go{position:absolute;z-index:1;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;transition:transform .2s}
+.door.p .go{background:var(--p-acc);color:#fff}
+.door.n .go{background:var(--n-acc);color:#fff}
+.door:hover .go,.door:focus-visible .go{transform:translateX(4px)}
+.door:focus-visible{outline:3px solid var(--p-acc);outline-offset:-6px}
+.pick{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#111317;font-size:14px;font-weight:600;padding:8px 16px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap;pointer-events:none}
+.world{min-height:100%;background:var(--bg);color:var(--ink);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+.w-p{--bg:var(--p-bg);--card:var(--p-card);--line:var(--p-line);--ink:var(--p-ink);--mut:var(--p-mut);--acc:var(--p-acc);--sup:#5ad1a0}
+.w-n{--bg:var(--n-bg);--card:var(--n-card);--line:var(--n-line);--ink:var(--n-ink);--mut:var(--n-mut);--acc:var(--n-acc);--sup:var(--n-sup)}
+.top{position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px))}
+.top svg{position:absolute;inset:0 0 0 auto;width:min(45%,300px);height:100%;opacity:.3;pointer-events:none}
+.top>*{position:relative}
+.wrap{max-width:720px;margin:0 auto}
+.back{background:none;border:0;color:var(--acc);font-size:17px;padding:10px 0;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.back:focus-visible,.add:focus-visible,.row:focus-visible,.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:6px 0 14px;font-weight:800;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;color:var(--mut);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:700}
+.sec{padding:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.sh h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.add{background:none;border:0;color:var(--acc);font-size:15px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.list{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px 16px;min-height:56px;text-align:left;cursor:pointer}
+.row:first-child{border-top:0}
+.row:active{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.row .m{flex:1}
+.row .t{font-weight:600;display:block}
+.row .n{font-size:14px;color:var(--mut);display:block;margin-top:1px}
+.row.done .t{text-decoration:line-through;color:var(--mut)}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.row.done .ck{background:var(--sup);border-color:var(--sup)}
+.bar{display:block;height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.pc{flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;cursor:pointer;min-height:96px}
+.tile .v{display:block;font-size:clamp(24px,6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .t{display:block;font-size:14px;color:var(--mut);margin-top:6px}
+.empty{padding:18px 16px;color:var(--mut);font-size:15px}
+.foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
+.foot button{background:none;border:0;color:var(--acc);font-size:14px;min-height:44px;cursor:pointer}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:620px){.veil{align-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.door .go{transition:none}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h4{margin:0 0 14px;font-size:20px}
+.fl{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.in{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.in:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+textarea.in{min-height:84px;resize:vertical}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;accent-color:var(--acc);height:44px}
+.rng b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:16px}
+.tog input{width:22px;height:22px;accent-color:var(--sup)}
+.acts{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:0;font-weight:700;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.del{flex:none;padding:0 16px;background:none;color:#e5484d}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#111317;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;white-space:nowrap}
+</style></head><body><div id="app"></div><script id="data" type="application/json"></script><script id="main">
+{
+const HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><title>Jiřího život</title>';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const it=(t,n,x)=>Object.assign({id:uid(),t,n:n||''},x||{});
+const DEF={ts:0,sample:true,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a cíle',secs:[
+  {id:'proj',name:'Projekty',kind:'progress',items:[it('E-shop s kávou','Web hotový, chybí platební brána',{v:70}),it('Konzultace pro firmy','První tři klienti',{v:35}),it('Mobilní aplikace','Zatím nápad a skici',{v:10})]},
+  {id:'cisla',name:'Čísla',kind:'stat',items:[it('Měsíční obrat','',{v:'48 000 Kč'}),it('Klienti','',{v:'12'}),it('Hodin týdně','',{v:'38'})]},
+  {id:'cile',name:'Cíle na tento rok',kind:'check',items:[it('Založit s.r.o.','',{d:true}),it('Obrat 100 000 Kč měsíčně','',{d:false}),it('Najmout prvního člověka','',{d:false}),it('Dva týdny volna bez notebooku','',{d:false})]},
+  {id:'napady',name:'Nápady',kind:'note',items:[it('Předplatné kávy','Balíček každý měsíc domů'),it('Podcast','Rozhovory se začínajícími podnikateli')]}]},
+ n:{name:'Jiří NePodnikatel',sub:'Lidé, koníčky, návyky a sny',secs:[
+  {id:'lide',name:'Moji lidé',kind:'note',items:[it('Rodina','Nedělní obědy'),it('Přátelé','Čtvrteční večery')]},
+  {id:'konicky',name:'Koníčky',kind:'progress',items:[it('Kytara','Umím 8 akordů z 20',{v:40}),it('Kolo','Cíl 1 000 km za rok',{v:55})]},
+  {id:'navyky',name:'Návyky',kind:'check',items:[it('Spát 8 hodin','',{d:false}),it('Procházka 30 minut','',{d:true}),it('Bez mobilu po 22:00','',{d:false})]},
+  {id:'sny',name:'Sny',kind:'check',items:[it('Vidět polární záři','',{d:false}),it('Uběhnout půlmaraton','',{d:false}),it('Naučit se surfovat','',{d:false})]}]}};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state=DEF;
+try{const e=document.getElementById('data').textContent.trim();if(e)state=JSON.parse(e)}catch(_){}
+try{const l=JSON.parse(localStorage.getItem('jiri-zivot')||'null');if(l&&l.ts>(state.ts||0))state=l}catch(_){}
+const app=document.getElementById('app');
+let art=null,timer=null,sheet=null;
+
+const svgP=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7bff" stop-opacity=".9"/><stop offset="1" stop-color="#3d7bff" stop-opacity=".25"/></linearGradient></defs>${[[210,150],[244,120],[278,170],[312,90],[346,60],[380,30]].map(([x,y],i)=>`<rect x="${x}" y="${y+40}" width="28" height="${260-y}" rx="5" fill="url(#gp)" opacity="${.45+i*.1}"/><rect x="${x}" y="${y+40}" width="28" height="4" rx="2" fill="#9bbcff"/>`).join('')}<path d="M190 220 L224 196 L258 206 L292 150 L326 128 L360 96 L394 70" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="394" cy="70" r="6" fill="#fff"/></svg>`;
+const svgN=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb58f"/><stop offset="1" stop-color="#e2603f"/></linearGradient></defs><circle cx="300" cy="170" r="58" fill="url(#gs)"/><path d="M0 250 C80 200 150 205 230 235 S360 230 400 205 V300 H0Z" fill="#c9dbc2"/><path d="M0 270 C90 235 190 245 260 265 S360 270 400 250 V300 H0Z" fill="#7fa37a"/><path d="M0 290 C120 270 260 278 400 284 V300 H0Z" fill="#5f8559"/>${[60,92,118].map((x,i)=>`<g transform="translate(${x} ${246+i*6})"><rect x="-2" y="0" width="4" height="22" fill="#5b4636"/><circle cx="0" cy="-6" r="${14-i*2}" fill="#5f8559"/></g>`).join('')}</svg>`;
+
+function stats(w){const out=[];for(const s of w.secs){const a=s.items;if(!a.length)continue;if(s.kind==='check')out.push(`<span class="chip">${esc(s.name)} <b>${a.filter(i=>i.d).length}/${a.length}</b></span>`);if(s.kind==='progress')out.push(`<span class="chip">${esc(s.name)} <b>${Math.round(a.reduce((m,i)=>m+(+i.v||0),0)/a.length)} %</b></span>`)}return out.join('')}
+function teaser(w){const c=w.secs.filter(s=>s.kind==='check').flatMap(s=>s.items);const p=w.secs.filter(s=>s.kind==='progress').flatMap(s=>s.items);return `${p.length} rozjetých věcí · ${c.filter(i=>i.d).length} z ${c.length} splněno`}
+
+function home(){app.innerHTML=`<main class="home">
+ <button class="door p" data-go="podnikatel">${svgP}<span class="tx"><h2>${esc(state.p.name)}</h2><p class="sub">${esc(teaser(state.p))}</p></span><span class="go" aria-hidden="true">→</span></button>
+ <button class="door n" data-go="nepodnikatel">${svgN}<span class="tx"><h2>${esc(state.n.name)}</h2><p class="sub">${esc(teaser(state.n))}</p></span><span class="go" aria-hidden="true">→</span></button>
+ <span class="pick">Kterého Jiřího otevřeš?</span></main>`;document.body.style.background='var(--p-bg)'}
+
+function rowHTML(s,i){const k=s.kind;
+ if(k==='check')return `<button class="row${i.d?' done':''}" data-s="${s.id}" data-i="${i.id}"><span class="ck" data-tick="1">${i.d?'✓':''}</span><span class="m"><span class="t">${esc(i.t)}</span>${i.n?`<span class="n">${esc(i.n)}</span>`:''}</span></button>`;
+ if(k==='progress'){const v=Math.max(0,Math.min(100,+i.v||0));return `<button class="row" data-s="${s.id}" data-i="${i.id}"><span class="m"><span class="t">${esc(i.t)}</span>${i.n?`<span class="n">${esc(i.n)}</span>`:''}<span class="bar"><i style="width:${v}%"></i></span></span><span class="pc">${v} %</span></button>`}
+ return `<button class="row" data-s="${s.id}" data-i="${i.id}"><span class="m"><span class="t">${esc(i.t)}</span>${i.n?`<span class="n">${esc(i.n)}</span>`:''}</span><span class="n" aria-hidden="true">›</span></button>`}
+
+function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
+ app.innerHTML=`<main class="world ${cls}"><header class="top">${key==='podnikatel'?svgP:svgN}<div class="wrap"><button class="back" data-go="">‹ Zpět</button><h1>${esc(w.name)}</h1><div class="chips"><span class="chip">${esc(w.sub)}</span>${stats(w)}</div></div></header>
+ ${w.secs.map(s=>`<section class="sec"><div class="wrap"><div class="sh"><h3>${esc(s.name)}</h3><button class="add" data-add="${s.id}">+ Přidat</button></div>
+ ${s.kind==='stat'?`<div class="tiles">${s.items.map(i=>`<button class="tile" data-s="${s.id}" data-i="${i.id}"><span class="v">${esc(i.v)}</span><span class="t">${esc(i.t)}</span></button>`).join('')||'<div class="list"><div class="empty">Zatím nic. Přidej první číslo.</div></div>'}</div>`
+ :`<div class="list">${s.items.map(i=>rowHTML(s,i)).join('')||'<div class="empty">Zatím prázdné. Klepni na Přidat.</div>'}</div>`}</div></section>`).join('')}
+ <div class="foot wrap">${state.sample?'Ukázkový obsah. Klepni na cokoli a přepiš to po svém.<br>':''}<button id="wipe">Začít s prázdnou aplikací</button></div></main>`;
+ document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
+
+function route(){const h=location.hash.slice(1);closeSheet();if(h==='podnikatel'||h==='nepodnikatel')world(h);else home();window.scrollTo(0,0)}
+function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
+function findSec(id){const k=cur();return k&&state[k].secs.find(s=>s.id===id)}
+
+function openSheet(secId,itemId){const s=findSec(secId);if(!s)return;const i=itemId?s.items.find(x=>x.id===itemId):null;const k=s.kind;
+ const v=i?i.v:(k==='progress'?0:'');
+ const el=document.createElement('div');el.className='veil '+(cur()==='p'?'w-p':'w-n');
+ el.innerHTML=`<form class="sheet" role="dialog" aria-modal="true" aria-label="Úprava"><div class="grab"></div><h4>${i?'Upravit':'Přidat'}: ${esc(s.name)}</h4>
+ <label class="fl" for="f-t">${k==='stat'?'Co měřím':'Název'}</label><input class="in" id="f-t" required maxlength="80" value="${esc(i?i.t:'')}">
+ ${k==='stat'?`<label class="fl" for="f-v">Hodnota</label><input class="in" id="f-v" maxlength="24" value="${esc(v)}" placeholder="např. 25 000 Kč">`
+ :`<label class="fl" for="f-n">Poznámka</label><textarea class="in" id="f-n" maxlength="300">${esc(i?i.n:'')}</textarea>`}
+ ${k==='progress'?`<label class="fl" for="f-v">Hotovo</label><div class="rng"><input type="range" id="f-v" min="0" max="100" step="5" value="${+v||0}"><b id="f-vo">${+v||0} %</b></div>`:''}
+ ${k==='check'?`<label class="tog"><input type="checkbox" id="f-d" ${i&&i.d?'checked':''}> Splněno</label>`:''}
+ <div class="acts">${i?'<button type="button" class="btn del" id="f-del">Smazat</button>':''}<button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div></form>`;
+ document.body.appendChild(el);sheet=el;
+ const r=el.querySelector('input[type=range]');if(r)r.addEventListener('input',()=>{el.querySelector('#f-vo').textContent=r.value+' %'});
+ el.addEventListener('click',e=>{if(e.target===el||e.target.id==='f-x')closeSheet();if(e.target.id==='f-del'){s.items=s.items.filter(x=>x!==i);commit();closeSheet()}});
+ el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=el.querySelector('#f-t').value.trim();if(!t)return;
+  const o=i||it(t);o.t=t;const n=el.querySelector('#f-n');if(n)o.n=n.value.trim();const fv=el.querySelector('#f-v');if(fv)o.v=k==='progress'?+fv.value:fv.value.trim();const fd=el.querySelector('#f-d');if(fd)o.d=fd.checked;
+  if(!i)s.items.push(o);commit();closeSheet()});
+ setTimeout(()=>{if(!i)el.querySelector('#f-t').focus()},50)}
+function closeSheet(){if(sheet){sheet.remove();sheet=null}}
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function buildDoc(){const json=JSON.stringify(state).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n<html lang="cs"><head>'+HEAD+'<style id="css">'+document.getElementById('css').textContent+'</style></head><body><div id="app"></div><script id="data" type="application/json">'+json+'<\/script><script id="main">'+document.getElementById('main').textContent+'<\/script></body></html>'}
+function commit(){state.ts=Date.now();try{localStorage.setItem('jiri-zivot',JSON.stringify(state))}catch(_){}
+ const y=window.scrollY;route();window.scrollTo(0,y);
+ clearTimeout(timer);timer=setTimeout(async()=>{if(!art)return;try{await art.publish(buildDoc())}catch(e){const c=String(e&&(e.code||e.message)||'');if(!/conflict/.test(c))toast('Uloženo jen v tomto zařízení')}},900)}
+
+app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
+ const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
+ const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}
+ if(e.target.id==='wipe'){if(e.target.dataset.sure){for(const k of ['p','n'])for(const s of state[k].secs)s.items=[];state.sample=false;commit();toast('Vyčištěno. Teď je to celé tvoje.')}else{e.target.dataset.sure='1';e.target.textContent='Opravdu smazat všechno? Klepni znovu.'}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+window.addEventListener('hashchange',route);
+route();
+if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
+}
+</script></body></html>
