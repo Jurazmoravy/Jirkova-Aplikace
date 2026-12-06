@@ -522,7 +522,7 @@ function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='p
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
 function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto';
- app.innerHTML=`<main class="world w-n"><header class="top${fin?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${fin?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+ app.innerHTML=`<main class="world w-n"><header class="top${fin||kp?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${fin||kp?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
  document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}}
 
 function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
