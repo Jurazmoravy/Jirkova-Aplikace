@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><title>Jiřího život</title><style id="css">
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><title>Jiřího život</title><style id="css">
 /* VOICE everyday, personal: calm, clean, native iOS feel
    IDEA two doors into two lives; behind each a grouped iOS-style notebook, behind a passcode screen
    PICTURE home screen split in two halves, each a drawn scene: rising city of bars vs. sun over hills
@@ -8,7 +8,9 @@
    LAYOUT phone: halves stacked; laptop and phone on its side: halves side by side; inside, one 720px column of grouped cards */
 :root{--p-bg:#111317;--p-card:#1c1f26;--p-line:#2a2e37;--p-ink:#f3f5f8;--p-mut:#9aa3b2;--p-acc:#3d7bff;--n-bg:#fbf6ef;--n-card:#fff;--n-line:#efe6dc;--n-ink:#2a211c;--n-mut:#8a7b70;--n-acc:#e2603f;--n-sup:#7fa37a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overscroll-behavior:none}
+html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.top.slim{padding-bottom:16px}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--p-bg);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 #app{height:100%}
@@ -114,7 +116,7 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .nf::-webkit-scrollbar{display:none}
 .nf button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .nf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.nlist{max-height:52vh;max-height:min(52svh,560px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid rgba(42,33,28,.07)}
+.nlist{max-height:36vh;max-height:min(36svh,400px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid rgba(42,33,28,.07)}
 .ni{display:block;padding:13px 18px;border-bottom:1px solid rgba(42,33,28,.07);color:var(--ink);text-decoration:none}
 .ni:active{background:rgba(255,255,255,.65)}
 .nm{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
@@ -281,10 +283,10 @@ let newsUi=Object.assign({open:true,f:'vse'},LS.get('jiri-news-ui')||{}),news=LS
 const redakce=n=>n+(n<5?' redakce':' redakcí');
 const hm=iso=>{const d=new Date(iso),t=new Date();const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?tm:d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+tm};
 const rel=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/60000);if(isNaN(m))return'';if(m<1)return'právě teď';if(m<60)return`před ${m} min`;if(m<1440)return`před ${Math.round(m/60)} h`;return new Date(iso).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})};
-const newsHTML=()=>`<section class="nwrap wrap" aria-label="Finanční zprávy"><div class="news${newsUi.open?'':' closed'}" id="news"><div class="nh"><button class="ntog" data-n="tog" aria-expanded="${newsUi.open}" aria-controls="nbody"><span class="live" aria-hidden="true"></span><span class="nt">Zprávy</span><span class="nst" id="nst" aria-live="polite"></span><span class="chev">${DOWN}</span></button><button class="nref" data-n="ref" aria-label="Obnovit zprávy">${REF}</button><button class="nfs" data-n="fs" aria-label="Zprávy na celou obrazovku">${FS}</button></div>
+const newsHTML=()=>`<section class="nwrap wrap" aria-label="Finanční zprávy"><div class="news${newsUi.open?'':' closed'}" id="news"><div class="nh"><button class="ntog" data-n="tog" aria-expanded="${newsUi.open}" aria-controls="nbody"><span class="live" aria-hidden="true"></span><span class="nt">Zprávy</span><span class="nst" id="nst" aria-live="polite" title="Čas poslední aktualizace"></span><span class="chev">${DOWN}</span></button><button class="nref" data-n="ref" aria-label="Obnovit zprávy">${REF}</button><button class="nfs" data-n="fs" aria-label="Zprávy na celou obrazovku">${FS}</button></div>
  <div class="nbody" id="nbody"><div class="nin"><div class="nf" role="group" aria-label="Filtr zpráv">${NEWS_CATS.map(([k,n])=>`<button data-nf="${k}" aria-pressed="${newsUi.f===k}">${n}</button>`).join('')}</div><div class="nlist" id="nlist"></div></div></div></div></section>`;
 function renderNews(){const L=document.getElementById('nlist'),S=document.getElementById('nst');if(!L)return;
- S.textContent=newsBusy?'Načítám…':news?`Aktualizováno ${hm(news.at)}${newsErr?' · bez připojení':''}`:newsErr?'Nedostupné':'';
+ S.textContent=newsBusy?'Načítám…':news?`${hm(news.at)}${newsErr?' · bez připojení':''}`:newsErr?'Nedostupné':'';
  if(!news){L.innerHTML=newsErr?'<div class="nmsg">Zprávy se teď nepodařilo načíst.<button class="lk" data-n="ref">Zkusit znovu</button></div>':'<div class="sk"><i style="width:28%"></i><i></i><i style="width:72%"></i></div>'.repeat(4);return}
  const it=news.items.filter(i=>/^https:\/\//.test(i.l)&&(newsUi.f==='vse'||(i.c||[]).includes(newsUi.f)));
  const st=L.scrollTop;L.innerHTML=(it.map((i,n)=>`<a class="ni${n<3?' top':''}" href="${esc(i.l)}" target="_blank" rel="noopener noreferrer"><span class="nm"><b>${esc(i.s)}</b>${i.d?' · '+esc(rel(i.d)):''}</span><span class="ntt">${esc(i.t)}</span>${i.k>1?`<span class="nk" title="${esc((i.o||[]).join(', '))}">Píše o tom ${redakce(+i.k)}</span>`:''}${(i.c||[]).filter(c=>CATN[c]).map(c=>`<span class="ntg t-${c}">${CATN[c]}</span>`).join('')}</a>`).join('')||'<div class="nmsg">V této kategorii teď nic nového není.</div>')
@@ -304,7 +306,7 @@ function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='p
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
 function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance';
- app.innerHTML=`<main class="world w-n"><header class="top"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button><div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1></div></header>${fin?newsHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+ app.innerHTML=`<main class="world w-n"><header class="top${fin?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${fin?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
  document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}}
 
 function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
@@ -352,7 +354,10 @@ function commit(){state.ts=Date.now();if(!LS.set('jiri-zivot',state))toast('Ulo�
 /* ---------- Ovládání ---------- */
 app.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-k]');if(!k)return;e.preventDefault();k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),120);if(k.dataset.k)key(k.dataset.k)});
 document.addEventListener('touchmove',e=>{if(!unlocked&&!e.target.closest('input,textarea'))e.preventDefault()},{passive:false});
-document.addEventListener('gesturestart',e=>{if(!unlocked)e.preventDefault()});
+/* žádné přibližování dvěma prsty ani dvojklepnutím */
+for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouch<300&&!e.target.closest('a,button,input,textarea,select,label'))e.preventDefault();lastTouch=t},{passive:false});
 app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e.detail===0&&k.dataset.k)key(k.dataset.k);return}
  const lk=e.target.closest('[data-lk]');if(lk){const a=lk.dataset.lk;if(a!=='send')msg='';
   if(a==='cancel'){changing=false;unlocked=true;route()}
