@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><title>Jiřího život</title><style id="css">
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><title>Jiřího život</title><style id="css">
 /* VOICE everyday, personal: calm, clean, native iOS feel
-   IDEA two doors into two lives; behind each a grouped iOS-style notebook
+   IDEA two doors into two lives; behind each a grouped iOS-style notebook, behind a passcode screen
    PICTURE home screen split in two halves, each a drawn scene: rising city of bars vs. sun over hills
    COLOUR Podnikatel: graphite #111317, cobalt #3d7bff; NePodnikatel: warm paper #fbf6ef, coral #e2603f, sage #7fa37a
    TYPE system SF (-apple-system) with Inter fallback, heavy titles
-   LAYOUT phone: halves stacked; laptop: halves side by side; inside, one 720px column of grouped cards */
+   LAYOUT phone: halves stacked; laptop and phone on its side: halves side by side; inside, one 720px column of grouped cards */
 :root{--p-bg:#111317;--p-card:#1c1f26;--p-line:#2a2e37;--p-ink:#f3f5f8;--p-mut:#9aa3b2;--p-acc:#3d7bff;--n-bg:#fbf6ef;--n-card:#fff;--n-line:#efe6dc;--n-ink:#2a211c;--n-mut:#8a7b70;--n-acc:#e2603f;--n-sup:#7fa37a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--p-bg);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 #app{height:100%}
+.sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#111317;z-index:30;pointer-events:none}
 .home{height:100%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);position:relative}
-@media(min-width:800px){.home{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .door{position:relative;overflow:hidden;border:0;margin:0;text-align:left;cursor:pointer;padding:calc(env(safe-area-inset-top,0px) + 28px) max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
 .door.p{background:var(--p-bg);color:var(--p-ink)}
 .door.n{background:var(--n-bg);color:var(--n-ink);padding-top:28px}
-@media(min-width:800px){.door.n{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}}
+@media(min-width:800px),(orientation:landscape) and (max-height:520px){.home{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.door.n{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}}
+@media(orientation:landscape) and (max-height:520px){.door{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}.door.n{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}.home .door h2{font-size:clamp(28px,4.6vw,38px)}.home .pick{display:none}}
 .door svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .door .tx{position:relative;z-index:1;max-width:22ch}
 .door h2{font-size:clamp(36px,9vw,56px);line-height:1.02;letter-spacing:-.03em;margin:0;font-weight:800}
@@ -36,7 +37,7 @@ button{font:inherit;color:inherit}
 .top>*{position:relative}
 .wrap{max-width:720px;margin:0 auto}
 .back{background:none;border:0;color:var(--acc);font-size:17px;padding:10px 0;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-.back:focus-visible,.add:focus-visible,.row:focus-visible,.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.back:focus-visible,.add:focus-visible,.row:focus-visible,.tile:focus-visible,.foot button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:6px 0 14px;font-weight:800;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;color:var(--mut);white-space:nowrap}
@@ -64,18 +65,21 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .tile .t{display:block;font-size:14px;color:var(--mut);margin-top:6px}
 .empty{padding:18px 16px;color:var(--mut);font-size:15px}
 .foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
-.foot button{background:none;border:0;color:var(--acc);font-size:14px;min-height:44px;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
+.foot button{background:none;border:0;color:var(--acc);font-size:15px;min-height:44px;cursor:pointer;padding:0 4px}
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 20px);animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:620px){.veil{align-items:center}.sheet{border-radius:22px}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.sheet{animation:none}.door .go{transition:none}}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .sheet h4{margin:0 0 14px;font-size:20px}
+.sheet p{margin:0 0 10px;color:var(--mut);font-size:15px}
 .fl{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
 .in{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .in:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
 textarea.in{min-height:84px;resize:vertical}
+textarea.code{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.err{color:#e5484d;font-size:14px;margin-top:8px;min-height:1.4em}
 .rng{display:flex;align-items:center;gap:12px}
 .rng input{flex:1;accent-color:var(--acc);height:44px}
 .rng b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
@@ -87,12 +91,30 @@ textarea.in{min-height:84px;resize:vertical}
 .btn.del{flex:none;padding:0 16px;background:none;color:#e5484d}
 .btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#111317;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;white-space:nowrap}
-</style></head><body><div id="app"></div><script id="data" type="application/json"></script><script id="main">
+.lock{min-height:100%;background:var(--p-bg);color:var(--p-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center}
+.lh{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:300px}
+.lock h2{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:800}
+.lock p{margin:0;color:var(--p-mut);font-size:15px;min-height:2.9em}
+.dots{display:flex;gap:18px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--p-mut)}
+.dots i.on{background:var(--p-ink);border-color:var(--p-ink)}
+.dots.bad{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 24px}
+.pad button{width:76px;height:76px;border-radius:50%;border:0;background:var(--p-card);color:var(--p-ink);font-size:30px;cursor:pointer}
+.pad button:active{background:var(--p-line)}
+.pad button:focus-visible,.lk:focus-visible{outline:3px solid var(--p-acc);outline-offset:2px}
+.pad .ghost{background:none;font-size:15px;color:var(--p-mut)}
+.lk{background:none;border:0;color:var(--p-acc);font-size:15px;min-height:44px;cursor:pointer;max-width:300px}
+@media(max-height:620px){.pad{grid-template-columns:repeat(3,60px);gap:10px 22px}.pad button{width:60px;height:60px;font-size:24px}.lock{gap:14px}}
+@media(orientation:landscape) and (max-height:520px){.lock{flex-direction:row;flex-wrap:wrap;gap:12px 56px;align-content:center}}
+@media(prefers-reduced-motion:reduce){.sheet,.dots.bad{animation:none}.door .go{transition:none}}
+</style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
-const HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Jiří"><meta name="theme-color" content="#111317"><title>Jiřího život</title>';
+const HEAD=document.head.innerHTML.split('<style')[0];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const it=(t,n,x)=>Object.assign({id:uid(),t,n:n||''},x||{});
-const DEF={ts:0,sample:true,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a cíle',secs:[
+const mkDef=()=>({ts:0,sample:true,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a cíle',secs:[
   {id:'proj',name:'Projekty',kind:'progress',items:[it('E-shop s kávou','Web hotový, chybí platební brána',{v:70}),it('Konzultace pro firmy','První tři klienti',{v:35}),it('Mobilní aplikace','Zatím nápad a skici',{v:10})]},
   {id:'cisla',name:'Čísla',kind:'stat',items:[it('Měsíční obrat','',{v:'48 000 Kč'}),it('Klienti','',{v:'12'}),it('Hodin týdně','',{v:'38'})]},
   {id:'cile',name:'Cíle na tento rok',kind:'check',items:[it('Založit s.r.o.','',{d:true}),it('Obrat 100 000 Kč měsíčně','',{d:false}),it('Najmout prvního člověka','',{d:false}),it('Dva týdny volna bez notebooku','',{d:false})]},
@@ -101,18 +123,49 @@ const DEF={ts:0,sample:true,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a
   {id:'lide',name:'Moji lidé',kind:'note',items:[it('Rodina','Nedělní obědy'),it('Přátelé','Čtvrteční večery')]},
   {id:'konicky',name:'Koníčky',kind:'progress',items:[it('Kytara','Umím 8 akordů z 20',{v:40}),it('Kolo','Cíl 1 000 km za rok',{v:55})]},
   {id:'navyky',name:'Návyky',kind:'check',items:[it('Spát 8 hodin','',{d:false}),it('Procházka 30 minut','',{d:true}),it('Bez mobilu po 22:00','',{d:false})]},
-  {id:'sny',name:'Sny',kind:'check',items:[it('Vidět polární záři','',{d:false}),it('Uběhnout půlmaraton','',{d:false}),it('Naučit se surfovat','',{d:false})]}]}};
+  {id:'sny',name:'Sny',kind:'check',items:[it('Vidět polární záři','',{d:false}),it('Uběhnout půlmaraton','',{d:false}),it('Naučit se surfovat','',{d:false})]}]}});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=DEF;
-try{const e=document.getElementById('data').textContent.trim();if(e)state=JSON.parse(e)}catch(_){}
-try{const l=JSON.parse(localStorage.getItem('jiri-zivot')||'null');if(l&&l.ts>(state.ts||0))state=l}catch(_){}
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+const valid=s=>s&&typeof s==='object'&&['p','n'].every(k=>s[k]&&Array.isArray(s[k].secs)&&s[k].secs.every(x=>x&&Array.isArray(x.items)));
+let state=mkDef();
+try{const e=document.getElementById('data').textContent.trim();if(e){const d=JSON.parse(e);if(valid(d))state=d}}catch(_){}
+{const l=LS.get('jiri-zivot');if(valid(l)&&l.ts>(state.ts||0))state=l}
 const app=document.getElementById('app');
 let art=null,timer=null,sheet=null;
 
+/* ---------- PIN zámek ---------- */
+const PK='jiri-pin',WK='jiri-pin-wait',LEN=4;
+let pinRec=LS.get(PK),unlocked=false,mode=pinRec?'enter':'set',entry='',first='',busy=false,hiddenAt=0,msg='',changing=false,forgetArmed=false;
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){const s=window.crypto&&crypto.subtle;
+ if(s){const k=await s.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await s.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+ let h=2166136261;for(const c of salt+pin){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 'f'+(h>>>0).toString(16)}
+function lockView(){const T={set:[changing?'Nový PIN':'Nastav si PIN','Čtyři číslice. Budeš je zadávat při každém otevření aplikace.'],confirm:['Zadej PIN znovu','Pro kontrolu ještě jednou.'],enter:['Jiřího život','Zadej PIN']}[mode];
+ app.innerHTML=`<main class="lock"><div class="lh"><h2>${T[0]}</h2><div class="dots" id="dots" aria-label="Zadáno číslic: 0 z ${LEN}">${'<i></i>'.repeat(LEN)}</div><p id="lmsg" role="status">${esc(msg||T[1])}</p></div>
+ <div class="lh"><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button class="ghost" data-k="" tabindex="-1" aria-hidden="true"></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Smazat číslici">⌫</button></div>
+ ${mode==='enter'?`<button class="lk" data-lk="forgot">${forgetArmed?'Smazat všechna data v tomto zařízení a nastavit nový PIN? Klepni znovu.':'Zapomněl jsem PIN'}</button>`:changing?'<button class="lk" data-lk="cancel">Zrušit změnu PINu</button>':''}</div></main>`;
+ document.body.style.background='var(--p-bg)';dots()}
+function dots(bad){const d=document.getElementById('dots');if(!d)return;[...d.children].forEach((x,i)=>x.classList.toggle('on',i<entry.length));d.setAttribute('aria-label',`Zadáno číslic: ${entry.length} z ${LEN}`);if(bad){d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}}
+function say(t){msg=t;const p=document.getElementById('lmsg');if(p)p.textContent=t}
+async function key(k){if(busy||unlocked)return;if(k==='del'){entry=entry.slice(0,-1);dots();return}if(!/^\d$/.test(k))return;
+ const w=LS.get(WK)||{f:0,u:0};if(mode==='enter'&&w.u>Date.now()){say(`Příliš mnoho pokusů. Zkus to za ${Math.ceil((w.u-Date.now())/1000)} s.`);return}
+ if(entry.length>=LEN)return;entry+=k;dots();if(entry.length<LEN)return;
+ busy=true;const e=entry;entry='';
+ try{
+  if(mode==='set'){first=e;mode='confirm';msg='';lockView()}
+  else if(mode==='confirm'){if(e===first){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));pinRec={s:salt,h:await hashPin(e,salt)};LS.set(PK,pinRec);LS.del(WK);first='';const was=changing;changing=false;open();if(was)toast('PIN změněn')}else{first='';mode='set';msg='';lockView();dots(true);say('PINy se neshodovaly. Zadej nový PIN znovu.')}}
+  else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
+ }finally{busy=false}}
+function open(){unlocked=true;msg='';forgetArmed=false;mode='enter';route()}
+function lock(){if(!pinRec)return;unlocked=false;mode='enter';entry='';msg='';forgetArmed=false;closeSheet();route()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>60000)lock()});
+
+/* ---------- Obrázky ---------- */
 const svgP=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7bff" stop-opacity=".9"/><stop offset="1" stop-color="#3d7bff" stop-opacity=".25"/></linearGradient></defs>${[[210,150],[244,120],[278,170],[312,90],[346,60],[380,30]].map(([x,y],i)=>`<rect x="${x}" y="${y+40}" width="28" height="${260-y}" rx="5" fill="url(#gp)" opacity="${.45+i*.1}"/><rect x="${x}" y="${y+40}" width="28" height="4" rx="2" fill="#9bbcff"/>`).join('')}<path d="M190 220 L224 196 L258 206 L292 150 L326 128 L360 96 L394 70" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="394" cy="70" r="6" fill="#fff"/></svg>`;
 const svgN=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb58f"/><stop offset="1" stop-color="#e2603f"/></linearGradient></defs><circle cx="300" cy="170" r="58" fill="url(#gs)"/><path d="M0 250 C80 200 150 205 230 235 S360 230 400 205 V300 H0Z" fill="#c9dbc2"/><path d="M0 270 C90 235 190 245 260 265 S360 270 400 250 V300 H0Z" fill="#7fa37a"/><path d="M0 290 C120 270 260 278 400 284 V300 H0Z" fill="#5f8559"/>${[60,92,118].map((x,i)=>`<g transform="translate(${x} ${246+i*6})"><rect x="-2" y="0" width="4" height="22" fill="#5b4636"/><circle cx="0" cy="-6" r="${14-i*2}" fill="#5f8559"/></g>`).join('')}</svg>`;
 
+/* ---------- Obrazovky ---------- */
 function stats(w){const out=[];for(const s of w.secs){const a=s.items;if(!a.length)continue;if(s.kind==='check')out.push(`<span class="chip">${esc(s.name)} <b>${a.filter(i=>i.d).length}/${a.length}</b></span>`);if(s.kind==='progress')out.push(`<span class="chip">${esc(s.name)} <b>${Math.round(a.reduce((m,i)=>m+(+i.v||0),0)/a.length)} %</b></span>`)}return out.join('')}
 function teaser(w){const c=w.secs.filter(s=>s.kind==='check').flatMap(s=>s.items);const p=w.secs.filter(s=>s.kind==='progress').flatMap(s=>s.items);return `${p.length} rozjetých věcí · ${c.filter(i=>i.d).length} z ${c.length} splněno`}
 
@@ -131,43 +184,65 @@ function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='p
  ${w.secs.map(s=>`<section class="sec"><div class="wrap"><div class="sh"><h3>${esc(s.name)}</h3><button class="add" data-add="${s.id}">+ Přidat</button></div>
  ${s.kind==='stat'?`<div class="tiles">${s.items.map(i=>`<button class="tile" data-s="${s.id}" data-i="${i.id}"><span class="v">${esc(i.v)}</span><span class="t">${esc(i.t)}</span></button>`).join('')||'<div class="list"><div class="empty">Zatím nic. Přidej první číslo.</div></div>'}</div>`
  :`<div class="list">${s.items.map(i=>rowHTML(s,i)).join('')||'<div class="empty">Zatím prázdné. Klepni na Přidat.</div>'}</div>`}</div></section>`).join('')}
- <div class="foot wrap">${state.sample?'Ukázkový obsah. Klepni na cokoli a přepiš to po svém.<br>':''}<button id="wipe">Začít s prázdnou aplikací</button></div></main>`;
+ <div class="foot wrap">${state.sample?'Ukázkový obsah. Klepni na cokoli a přepiš to po svém.':''}
+ <div class="tools"><button data-f="backup">Záloha</button><button data-f="restore">Obnovit ze zálohy</button><button data-f="lock">Zamknout</button><button data-f="pin">Změnit PIN</button></div>
+ <button id="wipe">Začít s prázdnou aplikací</button></div></main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
 
-function route(){const h=location.hash.slice(1);closeSheet();if(h==='podnikatel'||h==='nepodnikatel')world(h);else home();window.scrollTo(0,0)}
+function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);if(h==='podnikatel'||h==='nepodnikatel')world(h);else home();window.scrollTo(0,0)}
 function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
 function findSec(id){const k=cur();return k&&state[k].secs.find(s=>s.id===id)}
 
+function mkSheet(inner){closeSheet();const el=document.createElement('div');el.className='veil '+(cur()==='p'?'w-p':'w-n');el.innerHTML=`<form class="sheet" role="dialog" aria-modal="true" aria-label="Úprava"><div class="grab"></div>${inner}</form>`;document.body.appendChild(el);sheet=el;
+ el.addEventListener('click',e=>{if(e.target===el||e.target.id==='f-x')closeSheet()});return el}
+
 function openSheet(secId,itemId){const s=findSec(secId);if(!s)return;const i=itemId?s.items.find(x=>x.id===itemId):null;const k=s.kind;
  const v=i?i.v:(k==='progress'?0:'');
- const el=document.createElement('div');el.className='veil '+(cur()==='p'?'w-p':'w-n');
- el.innerHTML=`<form class="sheet" role="dialog" aria-modal="true" aria-label="Úprava"><div class="grab"></div><h4>${i?'Upravit':'Přidat'}: ${esc(s.name)}</h4>
+ const el=mkSheet(`<h4>${i?'Upravit':'Přidat'}: ${esc(s.name)}</h4>
  <label class="fl" for="f-t">${k==='stat'?'Co měřím':'Název'}</label><input class="in" id="f-t" required maxlength="80" value="${esc(i?i.t:'')}">
  ${k==='stat'?`<label class="fl" for="f-v">Hodnota</label><input class="in" id="f-v" maxlength="24" value="${esc(v)}" placeholder="např. 25 000 Kč">`
  :`<label class="fl" for="f-n">Poznámka</label><textarea class="in" id="f-n" maxlength="300">${esc(i?i.n:'')}</textarea>`}
  ${k==='progress'?`<label class="fl" for="f-v">Hotovo</label><div class="rng"><input type="range" id="f-v" min="0" max="100" step="5" value="${+v||0}"><b id="f-vo">${+v||0} %</b></div>`:''}
  ${k==='check'?`<label class="tog"><input type="checkbox" id="f-d" ${i&&i.d?'checked':''}> Splněno</label>`:''}
- <div class="acts">${i?'<button type="button" class="btn del" id="f-del">Smazat</button>':''}<button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div></form>`;
- document.body.appendChild(el);sheet=el;
+ <div class="acts">${i?'<button type="button" class="btn del" id="f-del">Smazat</button>':''}<button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div>`);
  const r=el.querySelector('input[type=range]');if(r)r.addEventListener('input',()=>{el.querySelector('#f-vo').textContent=r.value+' %'});
- el.addEventListener('click',e=>{if(e.target===el||e.target.id==='f-x')closeSheet();if(e.target.id==='f-del'){s.items=s.items.filter(x=>x!==i);commit();closeSheet()}});
+ el.addEventListener('click',e=>{if(e.target.id==='f-del'){s.items=s.items.filter(x=>x!==i);commit();closeSheet()}});
  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=el.querySelector('#f-t').value.trim();if(!t)return;
   const o=i||it(t);o.t=t;const n=el.querySelector('#f-n');if(n)o.n=n.value.trim();const fv=el.querySelector('#f-v');if(fv)o.v=k==='progress'?+fv.value:fv.value.trim();const fd=el.querySelector('#f-d');if(fd)o.d=fd.checked;
   if(!i)s.items.push(o);commit();closeSheet()});
  setTimeout(()=>{if(!i)el.querySelector('#f-t').focus()},50)}
+
+function backupSheet(){const txt=JSON.stringify(state);const el=mkSheet(`<h4>Záloha dat</h4><p>Zkopíruj tenhle text a ulož si ho třeba do Poznámek v iPhonu. Obsahuje všechno, co v aplikaci máš, ale ne PIN.</p>
+ <label class="fl" for="b-t">Záloha</label><textarea class="in code" id="b-t" readonly>${esc(txt)}</textarea><div class="err" id="b-m" role="status"></div>
+ <div class="acts"><button type="button" class="btn" id="f-x">Zavřít</button><button class="btn pri">Kopírovat</button></div>`);
+ el.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const ta=el.querySelector('#b-t'),m=el.querySelector('#b-m');try{await navigator.clipboard.writeText(txt);m.style.color='var(--sup)';m.textContent='Zkopírováno. Teď ho vlož do Poznámek.'}catch(_){ta.focus();ta.select();m.textContent='Kopírování se nepovedlo. Text je označený, zkopíruj ho ručně.'}})}
+function restoreSheet(){const el=mkSheet(`<h4>Obnovit ze zálohy</h4><p>Vlož text zálohy. Současný obsah aplikace se tím nahradí.</p>
+ <label class="fl" for="r-t">Text zálohy</label><textarea class="in code" id="r-t" required></textarea><div class="err" id="r-m" role="alert"></div>
+ <div class="acts"><button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Obnovit</button></div>`);
+ el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();let d=null;try{d=JSON.parse(el.querySelector('#r-t').value.trim())}catch(_){}
+  if(!valid(d)){el.querySelector('#r-m').textContent='Tohle nevypadá jako záloha z této aplikace. Zkontroluj, že jsi zkopíroval celý text.';return}
+  state=d;commit();closeSheet();toast('Obnoveno ze zálohy')});
+ setTimeout(()=>el.querySelector('#r-t').focus(),50)}
 function closeSheet(){if(sheet){sheet.remove();sheet=null}}
 
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
-function buildDoc(){const json=JSON.stringify(state).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n<html lang="cs"><head>'+HEAD+'<style id="css">'+document.getElementById('css').textContent+'</style></head><body><div id="app"></div><script id="data" type="application/json">'+json+'<\/script><script id="main">'+document.getElementById('main').textContent+'<\/script></body></html>'}
-function commit(){state.ts=Date.now();try{localStorage.setItem('jiri-zivot',JSON.stringify(state))}catch(_){}
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function buildDoc(){const json=JSON.stringify(state).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n<html lang="cs"><head>'+HEAD+'<style id="css">'+document.getElementById('css').textContent+'</style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json">'+json+'<\/script><script id="main">'+document.getElementById('main').textContent+'<\/script></body></html>'}
+function commit(){state.ts=Date.now();if(!LS.set('jiri-zivot',state))toast('Uložení se nepovedlo');
  const y=window.scrollY;route();window.scrollTo(0,y);
  clearTimeout(timer);timer=setTimeout(async()=>{if(!art)return;try{await art.publish(buildDoc())}catch(e){const c=String(e&&(e.code||e.message)||'');if(!/conflict/.test(c))toast('Uloženo jen v tomto zařízení')}},900)}
 
-app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
+/* ---------- Ovládání ---------- */
+app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(k.dataset.k)key(k.dataset.k);return}
+ const lk=e.target.closest('[data-lk]');if(lk){if(lk.dataset.lk==='cancel'){changing=false;unlocked=true;route();return}
+  if(!forgetArmed){forgetArmed=true;lockView();return}
+  LS.del('jiri-zivot');LS.del(PK);LS.del(WK);state=mkDef();pinRec=null;forgetArmed=false;mode='set';msg='Data jsou smazaná. Nastav si nový PIN.';lockView();return}
+ if(!unlocked)return;
+ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
+ const f=e.target.closest('[data-f]');if(f){const x=f.dataset.f;if(x==='backup')backupSheet();if(x==='restore')restoreSheet();if(x==='lock')lock();if(x==='pin'){changing=true;unlocked=false;mode='set';entry='';msg='';lockView()}return}
  const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}
  if(e.target.id==='wipe'){if(e.target.dataset.sure){for(const k of ['p','n'])for(const s of state[k].secs)s.items=[];state.sample=false;commit();toast('Vyčištěno. Teď je to celé tvoje.')}else{e.target.dataset.sure='1';e.target.textContent='Opravdu smazat všechno? Klepni znovu.'}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(!unlocked&&!e.metaKey&&!e.ctrlKey){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del')}});
 window.addEventListener('hashchange',route);
 route();
 if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
