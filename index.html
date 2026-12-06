@@ -206,11 +206,11 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .acar svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
 .aname{display:flex;flex-direction:column;align-items:center;gap:6px}
 .aname b{font-size:21px;font-weight:800;letter-spacing:-.01em}
-.aid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin:12px 0 2px}
+.aid{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 2px}
 .spz{display:inline-flex;align-items:stretch;border:2px solid #2a211c;border-radius:6px;background:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;overflow:hidden;font-variant-numeric:tabular-nums}
 .spz i{font-style:normal;background:#1f4fbf;color:#fff;font-size:9px;letter-spacing:0;display:flex;align-items:flex-end;padding:0 4px 3px}
 .spz{padding-right:9px}.spz i{margin-right:8px}
-.vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.04em;-webkit-user-select:all;user-select:all;color:var(--ink)}
+.vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.04em;-webkit-user-select:all;user-select:all;color:var(--ink);font-size:12.5px}
 .vin small{font-family:-apple-system,system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--mut);margin-right:6px;letter-spacing:.06em}
 .atot{text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid rgba(42,33,28,.08)}
 .abar{display:flex;gap:3px;height:10px;margin:10px 0 12px}
@@ -224,6 +224,11 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .sym svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .aadd{width:100%;margin-top:14px;border:0;font:inherit;font-weight:700}
 .anote{font-style:italic}
+.arun{margin-top:16px;padding-top:12px;border-top:1px solid rgba(42,33,28,.08);font-size:13px;color:var(--mut);text-align:center}
+.cpan .an1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,4.3vw,17px)}
+.ar2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:2px}
+.ar2 .cval{font-size:15.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:360px){#aw .cpan .nh{padding:6px 6px 6px 10px}#aw .cpan .ntog{gap:9px}#aw .cpan .sym{width:36px;height:36px}#aw .cpan .sym svg{width:19px;height:19px}#aw .cpan .chev{width:28px;height:28px}#aw .cpan .an1{font-size:14px;letter-spacing:-.01em}}
 .akst{gap:8px;padding-top:16px}
 .akst>div{background:rgba(255,255,255,.72);border:1px solid rgba(42,33,28,.06);border-radius:14px;padding:10px 12px}
 .agl{margin-top:6px}
@@ -243,7 +248,6 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .abd{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:1px;white-space:nowrap}
 .abd.ok{background:rgba(127,163,122,.18);color:#4c6e47}.abd.no{background:rgba(226,96,63,.12);color:#b1462a}
 .asoon{color:#b1462a;font-weight:600}
-.cpan .cch.amut{color:var(--mut);font-weight:500}
 .hk.k-buy+.hm b,.hk.k-sell+.hm b{font-size:14.5px}
 .ahint{font-size:12.5px;color:var(--mut);text-align:center;margin:10px 0 0}
 .aunl{display:flex;gap:8px;margin-top:12px}
@@ -597,8 +601,7 @@ function auCalc(){const F=au.fuel,fk=sumk(F),fl=F.reduce((m,x)=>m+(+x.l||0),0),d
  return{fk,fl,nk,cons:nk?nl/nk*100:0,ppl:fl?fk/fl:0,pkm:nk?nkc/nk:0,sk,dk,buy,total:buy+fk+sk+dk,run:fk+sk+dk,drove,from:kms.map(x=>x.d).sort()[0]||'',last:kms.length?kms[kms.length-1]:null}}
 const autoHTML=()=>`<section class="kw wrap" id="aw" aria-label="Výdaje za auto"></section>`;
 function auPanel(id,sub,right,stats,btn,rows,empty){const open=!!auUi.o[id];
- return `<section class="news cpan${open?'':' closed'}" id="ap-${id}" aria-label="${AU_NM[id]}"><div class="nh"><button class="ntog" data-ap="${id}" aria-expanded="${open}" aria-controls="apb-${id}"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true">${AU_IC[id]}</svg></span><span class="cm"><span class="cn">${AU_NM[id]}</span><span class="cq">${sub}</span></span>
-  <span class="cr"><span class="cval">${right}</span><span class="cch amut">celkem</span></span><span class="chev">${DOWN}</span></button></div>
+ return `<section class="news cpan${open?'':' closed'}" id="ap-${id}" aria-label="${AU_NM[id]}"><div class="nh"><button class="ntog" data-ap="${id}" aria-expanded="${open}" aria-controls="apb-${id}"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true">${AU_IC[id]}</svg></span><span class="cm"><span class="cn an1">${AU_NM[id]}</span><span class="ar2"><span class="cq">${sub}</span><span class="cval">${right}</span></span></span><span class="chev">${DOWN}</span></button></div>
  <div class="nbody" id="apb-${id}"><div class="nin"><div class="cpin">
   ${stats?`<div class="kst akst">${stats.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`:''}
   <button class="kbtn aadd" data-aa="${id}">+ ${btn}</button>
@@ -612,16 +615,16 @@ function renderAuto(){const W=document.getElementById('aw');if(!W)return;const C
   <div class="atot"><div class="kl">Celkem mě auto stálo</div><div class="kv">${esc(czk(C.total))}</div>
   ${C.total?`<div class="abar" aria-hidden="true">${seg.filter(s=>s[1]>0).map(s=>`<i class="${s[2]}" style="flex:${s[1]}"></i>`).join('')}</div>`:''}
   <ul class="aleg">${seg.map(s=>`<li><i class="${s[2]}"></i><span>${s[0]}</span><b>${esc(czk(s[1]))}</b></li>`).join('')}</ul>
-  ${C.drove?`<div class="kmeta">Najeto od ${esc(dd(C.from))}: <b>${esc(kmf(C.drove))}</b> · provoz ${esc(czk(C.run/C.drove,2))} za 1 km</div>`:''}</div></div>`;
+  ${C.drove?`<div class="arun">Provoz ${esc(czk(C.run/C.drove,2))} za 1 km</div>`:''}</div></div>`;
  const F=au.fuel.slice().sort(byDate),S=au.serv.slice().sort(byDate),D=au.docs.slice().sort(byDate);
  const fuel=auPanel('fuel',F.length?`${F.length} tankování`:'Zatím žádné tankování',esc(czk(C.fk)),
   F.length?[['Celkem za palivo',esc(czk(C.fk,2))],['Natankováno',esc(num(C.fl,2))+' l'],['Průměrná spotřeba',C.cons?esc(num(C.cons,1))+' l/100 km':'—'],['Průměrná cena za litr',C.ppl?esc(czk(C.ppl,2)):'—'],['Najeto',C.nk?esc(kmf(C.nk)):'—'],['Palivo na 1 km',C.pkm?esc(czk(C.pkm,2)):'—']]:null,
   'Přidat tankování',F.map(x=>row('fuel',x,x.d,`${esc(num(x.l,2))} l <small class="asub">· ${esc(czk(x.l?x.k/x.l:0,2))}/l</small>`,`<small>${x.km?esc(kmf(x.km)):''}${x.n?`${x.km?' · ':''}najeto ${esc(kmf(x.n))}`:''}</small>`,esc(czk(x.k,x.k%1?2:0)))),'Zatím jste nezapsal žádné tankování.');
- const serv=auPanel('serv',S.length?`${S.length} ${zn(S.length,'záznam','záznamy','záznamů')}${C.last?' · '+esc(kmf(C.last.km)):''}`:'Zatím žádné opravy',esc(czk(C.sk)),
+ const serv=auPanel('serv',S.length?`${S.length} ${zn(S.length,'záznam','záznamy','záznamů')}`:'Zatím žádné opravy',esc(czk(C.sk)),
   S.length?[['Celkem za servis',esc(czk(C.sk))],['Počet záznamů',String(S.length)],['Poslední servis',esc(dd(S[0].d))],['Stav tachometru',C.last?esc(kmf(C.last.km)):'—']]:null,
   'Přidat opravu',S.map(x=>row('serv',x,x.d,esc(x.t),`${x.km?`<small>${esc(kmf(x.km))}</small>`:''}${x.p?`<small class="anote">${esc(x.p)}</small>`:''}`,x.k?esc(czk(x.k,x.k%1?2:0)):'<small>v ceně jinde</small>')),'Servisní kniha je zatím prázdná.');
  const t0=today(),valid=D.filter(x=>x.od<=t0&&(!x.do||x.do>=t0)),soon=valid.filter(x=>x.do).sort((a,b)=>a.do.localeCompare(b.do))[0],unpaid=D.filter(x=>!x.paid);
- const docs=auPanel('docs',D.length?`${valid.length} ${zn(valid.length,'platná','platné','platných')}${soon?' · nejbližší konec '+esc(dd(soon.do)):''}`:'Zatím nic',esc(czk(C.dk)),
+ const docs=auPanel('docs',D.length?`${valid.length} ${zn(valid.length,'platná','platné','platných')}`:'Zatím nic',esc(czk(C.dk)),
   D.length?[['Zaplaceno celkem',esc(czk(C.dk))],['Platí teď',String(valid.length)],['Nejbližší konec',soon?`${esc(soon.t)}<small> · ${esc(dd(soon.do))}</small>`:'—'],['Nezaplaceno',unpaid.length?`<span class="dn">${esc(czk(sumk(unpaid)))}</span>`:'nic']]:null,
   'Přidat pojistku, známku nebo smlouvu',D.map(x=>{const l=x.do?dleft(x.do):null,st=x.od>t0?'platí od '+dd(x.od):l==null?'':l<0?'skončilo':`platí ještě ${l} ${dny(l)}`;
    return row('docs',x,x.od,`${esc(x.t)} <span class="abd ${x.paid?'ok':'no'}">${x.paid?'Zaplaceno':'Nezaplaceno'}</span>`,`<small>${esc(dd(x.od))}${x.do?' – '+esc(dd(x.do)):''}</small>${st?`<small class="${l!=null&&l<0?'dn':l!=null&&l<=30?'asoon':''}">${esc(st)}</small>`:''}`,esc(czk(x.k||0,(x.k||0)%1?2:0)))}),'Zatím tu nic není.');
