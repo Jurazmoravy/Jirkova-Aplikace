@@ -75,6 +75,22 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   const syms = [...new Set(String(q.s || '').toUpperCase().split(',').filter((s) => IDS[s]))].slice(0, 10);
   const days = DAYS[q.days] ? String(q.days) : '30', max = days === 'max';
+  // cena v konkrétních okamžicích minulosti (pro ocenění připsaných kryptoměn) – přichází jen měna a časy, žádné částky
+  if (q.hist) {
+    const sym = String(q.hist).toUpperCase(), pair = KRAKEN[sym];
+    const ts = [...new Set(String(q.t || '').split(',').map(Number).filter((t) => Number.isInteger(t) && t > 1.2e12 && t < Date.now()))].slice(0, 60);
+    if (!pair || !ts.length) return res.status(400).json({ error: 'hist' });
+    const rate = await eurCzk(), out = {};
+    for (const t of ts) { // postupně, ať Kraken neodmítne příliš mnoho dotazů naráz
+      try {
+        const j = await get(`https://api.kraken.com/0/public/Trades?pair=${pair}&since=${t}000000&count=1`);
+        const k = j && j.result && Object.keys(j.result).find((x) => x !== 'last'), tr = k && j.result[k][0];
+        if (tr && Math.abs(tr[2] * 1000 - t) < 3 * 864e5) out[t] = parseFloat(tr[0]) * rate(t);
+      } catch (e) { /* tenhle čas zkusí aplikace příště znovu */ }
+    }
+    res.setHeader('Cache-Control', Object.keys(out).length === ts.length ? 's-maxage=31536000, immutable' : 'no-store');
+    return res.status(200).json({ hist: out });
+  }
   if (!syms.length) return res.status(400).json({ error: 'symbols' });
   try {
     const ids = syms.map((s) => IDS[s]);

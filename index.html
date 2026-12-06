@@ -180,6 +180,7 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .kst{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px 0 4px}
 .kst span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:2px}
 .kst b{font-size:16px;font-variant-numeric:tabular-nums}
+.knote{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
 .kst small{font-size:12.5px;font-weight:600}
 .seg button{padding:0 4px;font-size:13px}
 .ch .mk{stroke:#fff;stroke-width:2}.ch .mk.buy{fill:#e2603f}.ch .mk.sell{fill:#4c6e47}
@@ -197,6 +198,7 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .hm{flex:1;min-width:0;display:flex;flex-direction:column}
 .hm b{font-size:14.5px;font-variant-numeric:tabular-nums}
 .hm small{font-size:12.5px;color:var(--mut)}
+.hv small{font-weight:500;color:var(--mut)}
 .hv{flex:none;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
 .krow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.chev svg,.nbody,.news.closed .nbody{transition:none}.news.full{animation:none}}
@@ -374,7 +376,7 @@ async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Da
 const COIN={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',LTC:'Litecoin',ADA:'Cardano',XRP:'XRP',DOGE:'Dogecoin',DOT:'Polkadot',USDT:'Tether',USDC:'USD Coin',BNB:'BNB',TRX:'TRON',LINK:'Chainlink',AVAX:'Avalanche',POL:'Polygon',XLM:'Stellar',ATOM:'Cosmos',SHIB:'Shiba Inu',BCH:'Bitcoin Cash',TON:'Toncoin'};
 const RANGES=[['1','24 h','posledních 24 hodin'],['7','Týden','posledních 7 dní'],['30','Měsíc','poslední měsíc'],['365','Rok','poslední rok'],['max','Vše','celou dobu existence']];
 const MAIN=['BTC','ETH'];
-let kr=LS.get('jiri-krypto')||{rows:[]},krUi=LS.get('jiri-krypto-ui')||{},krPx=LS.get('jiri-krypto-px'),krMkt={},krBusy={},krErr=false,krMsg=null,krCalc=null;
+let krHist=LS.get('jiri-krypto-hist')||{},krHistTried={},kr=LS.get('jiri-krypto')||{rows:[]},krUi=LS.get('jiri-krypto-ui')||{},krPx=LS.get('jiri-krypto-px'),krMkt={},krBusy={},krErr=false,krMsg=null,krCalc=null;
 if(!Array.isArray(kr.rows))kr={rows:[]};
 for(const k of ['r','o','h'])if(!krUi[k]||typeof krUi[k]!=='object')krUi[k]=k==='o'?{BTC:true}:{};
 const saveUi=()=>LS.set('jiri-krypto-ui',{r:krUi.r,o:krUi.o,h:krUi.h});
@@ -413,7 +415,12 @@ function crunch(rows){const C={},ord={};let cash=0;const co=c=>C[c]||(C[c]={q:0,
   const cs=Object.keys(q);if(cs.length!==1)continue;const c=cs[0],n=q[c],t=Math.min(...list.map(r=>r.d));
   if(n>0&&k<0){C[c].bq+=n;C[c].bk+=-k;C[c].tx.push({t,kind:'buy',q:n,k});ev.push({t,c,n,k:-k})}
   else if(n<0&&k>0){C[c].sq+=-n;C[c].sk+=k;C[c].tx.push({t,kind:'sell',q:n,k});ev.push({t,c,n,k:0})}}
- for(const c of Object.values(C)){if(Math.abs(c.q)<1e-10)c.q=0;c.avg=c.bq?c.bk/c.bq:0;c.held=Math.max(0,Math.min(c.q,c.bq-c.sq));c.cost=c.held*c.avg;c.tx.sort((a,b)=>b.t-a.t)}
+ // nákladová cena: nákupy za koruny + připsané mince oceněné cenou v okamžiku připsání; prodeje a odeslání ji poměrně snižují
+ for(const[sym,c]of Object.entries(C)){if(Math.abs(c.q)<1e-10)c.q=0;c.tx.sort((a,b)=>a.t-b.t);let q=0,k=0;c.gift=0;c.pend=0;
+  for(const e of c.tx){if(e.kind==='buy'){q+=e.q;k+=-e.k}
+   else if(e.kind==='in'){e.hp=krHist[sym+':'+e.t]||0;if(e.hp){k+=e.q*e.hp;c.gift+=e.q*e.hp}else c.pend++;q+=e.q}
+   else if(e.q<0){if(q>0)k-=k*Math.min(1,-e.q/q);q+=e.q}else q+=e.q}
+  c.held=c.q;c.cost=c.q>0?Math.max(0,k):0;c.avg=c.q>0?c.cost/c.q:0;c.tx.reverse()}
  return{C,cash:Math.abs(cash)<.005?0:cash,ev:ev.sort((a,b)=>a.t-b.t)}}
 
 function krTotals(){const{C}=krCalc,P=(krPx&&krPx.prices)||{};let val=0,cost=0,pv=0,v24=0,unk=[];
@@ -461,15 +468,16 @@ function importCard(empty){const last=kr.rows.length?kr.rows[kr.rows.length-1].d
  <p class="kmeta">${empty?'Výpis zůstane jen v tomto telefonu. S účtem na Anycoinu se aplikace nijak nepropojuje a nic na něm nemůže změnit.':'Stačí vždy nahrát celý nový výpis. Obchody, které už aplikace zná, se nezdvojí.'}</p></div>`}
 function txHTML(c,e){const L={buy:'Nákup',sell:'Prodej',in:'Připsáno',out:'Odesláno'}[e.kind]||e.lab;
  const unit=(e.kind==='buy'||e.kind==='sell')&&e.q?Math.abs(e.k/e.q):0;
- return `<li class="hi"><span class="hk k-${e.kind}">${esc(L)}</span><span class="hm"><b>${e.q>0?'+':'−'}${esc(num(Math.abs(e.q),8))} ${esc(c)}</b><small>${esc(dt(e.t))}${unit?' · '+esc(czk(unit))+' za 1 '+esc(c):e.kind==='in'?' · převod nebo odměna':''}</small></span><span class="hv">${e.k?esc(sg(e.k,czk)):''}</span></li>`}
+ return `<li class="hi"><span class="hk k-${e.kind}">${esc(L)}</span><span class="hm"><b>${e.q>0?'+':'−'}${esc(num(Math.abs(e.q),8))} ${esc(c)}</b><small>${esc(dt(e.t))}${unit?' · '+esc(czk(unit))+' za 1 '+esc(c):e.kind==='in'?(e.hp?' · cena v ten den '+esc(czk(e.hp))+' za 1 '+esc(c):' · cenu dohledávám…'):''}</small></span><span class="hv">${e.k?esc(sg(e.k,czk)):e.kind==='in'&&e.hp?'<small>≈ </small>'+esc(czk(e.q*e.hp)):''}</span></li>`}
 function panelHTML(c){const{C}=krCalc,P=(krPx&&krPx.prices)||{},x=C[c]||{q:0,bq:0,bk:0,sq:0,sk:0,avg:0,held:0,cost:0,tx:[]},p=P[c],open=!!krUi.o[c],hist=!!krUi.h[c],r=rng(c);
  const val=p?x.q*p.p:null,pr=p&&x.held?x.held*p.p-x.cost:null,nm=esc(COIN[c]||c);
  return `<section class="news cpan${open?'':' closed'}" id="cp-${c}" aria-label="${nm}"><div class="nh"><button class="ntog" data-cp="${c}" aria-expanded="${open}" aria-controls="cpb-${c}"><span class="sym">${esc(c.slice(0,4))}</span><span class="cm"><span class="cn">${nm}</span><span class="cq">${x.q>0?esc(num(x.q,8))+' '+esc(c):'Zatím nemáte'}</span></span>
   <span class="cr"><span class="cval">${val!=null&&x.q>0?esc(czk(val)):p?esc(czk(p.p)):'—'}</span>${p&&p.ch!=null?`<span class="cch ${cls(p.ch)}">${esc(pc(p.ch))} · 24 h</span>`:''}</span><span class="chev">${DOWN}</span></button></div>
  <div class="nbody" id="cpb-${c}"><div class="nin"><div class="cpin">
   <div class="kst"><div><span>Aktuální cena</span><b>${p?esc(czk(p.p)):'—'}</b></div><div><span>Hodnota vašich ${esc(c)}</span><b>${val!=null?esc(czk(val)):'—'}</b></div>
-  <div><span>Investováno</span><b>${esc(czk(x.bk))}</b></div><div><span>Zisk / ztráta</span><b class="${pr!=null?cls(pr):''}">${pr!=null?esc(sg(pr,czk))+' <small>('+esc(pc(x.cost?pr/x.cost*100:0))+')</small>':'—'}</b></div>
+  <div><span>Investováno</span><b>${esc(czk(x.cost))}</b></div><div><span>Zisk / ztráta</span><b class="${pr!=null?cls(pr):''}">${pr!=null?esc(sg(pr,czk))+' <small>('+esc(pc(x.cost?pr/x.cost*100:0))+')</small>':'—'}</b></div>
   <div><span>Máte</span><b>${esc(num(x.q,8))} ${esc(c)}</b></div><div><span>Průměrná nákupní cena</span><b>${x.avg?esc(czk(x.avg)):'—'}</b></div>${x.sk?`<div><span>Prodáno za</span><b>${esc(czk(x.sk))}</b></div>`:''}</div>
+  ${x.gift||x.pend?`<p class="knote">${x.pend?'Načítám ceny ze dnů, kdy vám přišly mince odjinud…':`Investice zahrnuje i ${esc(c)} připsané odjinud, oceněné cenou v den připsání (${esc(czk(x.gift))}). Koupeno za koruny: ${esc(czk(x.bk))}.`}</p>`:''}
   <div class="seg" role="group" aria-label="Období grafu ${nm}">${RANGES.map(([d,l,t])=>`<button data-kr="${c}|${d}" aria-pressed="${r===d}" aria-label="${t}">${l}</button>`).join('')}</div>
   <div class="ch" id="kch-${c}"></div>
   <div class="lg"><span><i></i>Cena</span>${x.avg&&x.q>0?'<span><i class="r"></i>Váš průměrný nákup</span>':''}${x.tx.some(e=>e.kind==='buy')?'<span><i class="d buy"></i>Nákup</span>':''}${x.tx.some(e=>e.kind==='sell')?'<span><i class="d sell"></i>Prodej</span>':''}</div>
@@ -492,7 +500,12 @@ async function fetchKr(d,syms,force){const m=krMkt[d],ttl=d==='1'?60000:d==='max
  try{const r=await fetch('/api/crypto?s='+syms.join(',')+'&days='+d);if(!r.ok)throw 0;const j=await r.json();if(!j||!j.prices||!j.series)throw 0;j.got=Date.now();krMkt[d]=j;
   if(!krPx||Date.parse(j.at)>=Date.parse(krPx.at)){krPx={at:j.at,prices:j.prices};LS.set('jiri-krypto-px',krPx)}krErr=false}catch(_){krErr=true}
  krBusy[d]=false;return true}
-async function loadKr(force){if(!kr.rows.length)return;if(!krCalc)krCalc=crunch(kr.rows);const syms=coinList().filter(c=>COIN[c]);if(!syms.length)return;
+async function loadHist(){if(!kr.rows.length)return;const need={};
+ for(const r of kr.rows)if(r.t==='deposit'&&r.a>0&&COIN[r.c]&&!krHist[r.c+':'+r.d]&&!krHistTried[r.c+':'+r.d])(need[r.c]||(need[r.c]=[])).push(r.d);
+ let got=false;for(const[c,ts]of Object.entries(need))for(let i=0;i<ts.length;i+=60){const part=ts.slice(i,i+60);part.forEach(t=>krHistTried[c+':'+t]=1);
+  try{const r=await fetch(`/api/crypto?hist=${c}&t=${part.join(',')}`);if(!r.ok)continue;const j=await r.json();for(const[t,p]of Object.entries(j.hist||{}))if(p>0){krHist[c+':'+t]=p;got=true}}catch(_){}}
+ if(got){LS.set('jiri-krypto-hist',krHist);renderKrypto()}}
+async function loadKr(force){loadHist();if(!kr.rows.length)return;if(!krCalc)krCalc=crunch(kr.rows);const syms=coinList().filter(c=>COIN[c]);if(!syms.length)return;
  let need=[...new Set(syms.filter(c=>krUi.o[c]).map(rng))];if(!need.length)need=['1'];
  const ch=await Promise.all(need.map(d=>fetchKr(d,syms,force)));if(ch.some(Boolean))renderKrypto()}
 async function importFile(f){krMsg=null;
