@@ -77,9 +77,43 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .hic{width:64px;height:64px;margin:10px 0 2px}
 .hic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pill .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pill .lb{flex:1}
+.pill .lb{flex:1;line-height:1.2}
+.nwrap{padding:4px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));margin-bottom:18px}
+.nwrap+.pills{padding-top:0}
 .pill .ar{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(226,96,63,.1);color:var(--acc)}
 .pill .ar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.news{border-radius:26px;border:1px solid var(--glass-line);background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 1px rgba(42,33,28,.04),0 10px 28px rgba(226,96,63,.09);overflow:hidden}
+.nh{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 18px}
+.ntog{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink)}
+.ntog:focus-visible,.nref:focus-visible,.nf button:focus-visible,.ni:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:14px}
+.live{flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(226,96,63,.16)}
+.nt{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.nst{flex:1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(226,96,63,.1);color:var(--acc)}
+.chev svg,.nref svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.news.closed .chev svg{transform:rotate(-90deg)}
+.news.closed .nbody{display:none}
+.nref{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.nf{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 12px;scrollbar-width:none}
+.nf::-webkit-scrollbar{display:none}
+.nf button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.nf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.nlist{max-height:52vh;max-height:min(52svh,560px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid rgba(42,33,28,.07)}
+.ni{display:block;padding:13px 18px;border-bottom:1px solid rgba(42,33,28,.07);color:var(--ink);text-decoration:none}
+.ni:active{background:rgba(255,255,255,.65)}
+.nm{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.nm b{color:var(--acc);font-weight:700}
+.ntt{display:block;font-weight:650;font-size:16px;line-height:1.35}
+.ntg{display:inline-block;margin:7px 6px 0 0;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
+.t-krypto{background:rgba(226,96,63,.12);color:#b1462a}
+.t-akcie{background:rgba(127,163,122,.18);color:#4c6e47}
+.t-ekonomika{background:rgba(42,33,28,.07);color:#6b5b50}
+.nmsg{padding:24px 18px;color:var(--mut);font-size:15px;text-align:center}
+.nmsg .lk{display:block;margin:6px auto 0;color:var(--acc)}
+.sk{padding:15px 18px;border-bottom:1px solid rgba(42,33,28,.07)}
+.sk i{display:block;height:11px;border-radius:6px;background:rgba(42,33,28,.07);margin:7px 0}
+.nsrc{padding:12px 18px 14px;font-size:12px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.chev svg{transition:none}}
 .foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
 .foot button{background:none;border:0;color:var(--acc);font-size:15px;min-height:44px;cursor:pointer;padding:0 4px}
@@ -216,13 +250,41 @@ const NP=[
  {id:'rodina',name:'Rodina',ic:'<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 9.8V19h11V9.8"/><path d="M10 19v-4.5h4V19"/>'},
  {id:'skola',name:'Škola',ic:'<path d="M4 5.6c2.6-1 5.4-.9 8 .6 2.6-1.5 5.4-1.6 8-.6v13c-2.6-1-5.4-.9-8 .6-2.6-1.5-5.4-1.6-8-.6z"/><path d="M12 6.2v13.4"/>'}];
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+NP.find(x=>x.id==='finance').kids=[
+ {id:'krypto',name:'Kryptoměny',ic:'<circle cx="12" cy="12" r="8.5"/><path d="M10 7.2v9.6M12.6 7.2v1.3M12.6 15.5v1.3M8.8 8.5h4.4a1.9 1.9 0 0 1 0 3.8H8.8h5a1.9 1.9 0 0 1 0 3.7H8.8"/>'},
+ {id:'banky',name:'Bankovnictví',ic:'<path d="M3.5 9.3 12 4.5l8.5 4.8"/><path d="M5.8 10.2v6.6M9.9 10.2v6.6M14.1 10.2v6.6M18.2 10.2v6.6"/><path d="M3.5 19.5h17"/>'},
+ {id:'platby',name:'Seznam plateb k\u00a0provedení',ic:'<path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15l-2.6-1.5-2.6 1.5-2.6-1.5-2.6 1.5-2.6-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>'}];
+const PG={};for(const x of NP){PG['nepodnikatel-'+x.id]={x,back:'nepodnikatel'};for(const k of x.kids||[])PG[`nepodnikatel-${x.id}-${k.id}`]={x:k,back:'nepodnikatel-'+x.id}}
+const pillsHTML=(list,pre)=>`<nav class="wrap pills" aria-label="Oblasti">${list.map(x=>`<button class="pill" data-go="${pre}-${x.id}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></span><span class="lb">${x.name}</span><span class="ar">${NEXT}</span></button>`).join('')}</nav>`;
+
+/* ---------- Zprávy ---------- */
+const NEWS_CATS=[['vse','Vše'],['krypto','Kryptoměny'],['akcie','Akcie'],['ekonomika','Ekonomika']],CATN={krypto:'Kryptoměny',akcie:'Akcie',ekonomika:'Ekonomika'};
+const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',REF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg>';
+let newsUi=Object.assign({open:true,f:'vse'},LS.get('jiri-news-ui')||{}),news=LS.get('jiri-news'),newsBusy=false,newsErr=false;
+const hm=iso=>{const d=new Date(iso),t=new Date();const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?tm:d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' '+tm};
+const rel=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/60000);if(isNaN(m))return'';if(m<1)return'právě teď';if(m<60)return`před ${m} min`;if(m<1440)return`před ${Math.round(m/60)} h`;return new Date(iso).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})};
+const newsHTML=()=>`<section class="nwrap wrap" aria-label="Finanční zprávy"><div class="news${newsUi.open?'':' closed'}" id="news"><div class="nh"><button class="ntog" data-n="tog" aria-expanded="${newsUi.open}" aria-controls="nbody"><span class="live" aria-hidden="true"></span><span class="nt">Zprávy</span><span class="nst" id="nst" aria-live="polite"></span><span class="chev">${DOWN}</span></button><button class="nref" data-n="ref" aria-label="Obnovit zprávy">${REF}</button></div>
+ <div class="nbody" id="nbody"><div class="nf" role="group" aria-label="Filtr zpráv">${NEWS_CATS.map(([k,n])=>`<button data-nf="${k}" aria-pressed="${newsUi.f===k}">${n}</button>`).join('')}</div><div class="nlist" id="nlist"></div></div></div></section>`;
+function renderNews(){const L=document.getElementById('nlist'),S=document.getElementById('nst');if(!L)return;
+ S.textContent=newsBusy?'Načítám…':news?`Aktualizováno ${hm(news.at)}${newsErr?' · bez připojení':''}`:newsErr?'Nedostupné':'';
+ if(!news){L.innerHTML=newsErr?'<div class="nmsg">Zprávy se teď nepodařilo načíst.<button class="lk" data-n="ref">Zkusit znovu</button></div>':'<div class="sk"><i style="width:28%"></i><i></i><i style="width:72%"></i></div>'.repeat(4);return}
+ const it=news.items.filter(i=>/^https:\/\//.test(i.l)&&(newsUi.f==='vse'||(i.c||[]).includes(newsUi.f)));
+ L.innerHTML=(it.map(i=>`<a class="ni" href="${esc(i.l)}" target="_blank" rel="noopener noreferrer"><span class="nm"><b>${esc(i.s)}</b>${i.d?' · '+esc(rel(i.d)):''}</span><span class="ntt">${esc(i.t)}</span>${(i.c||[]).filter(c=>CATN[c]).map(c=>`<span class="ntg t-${c}">${CATN[c]}</span>`).join('')}</a>`).join('')||'<div class="nmsg">V této kategorii teď nic nového není.</div>')
+  +`<div class="nsrc">Zdroje: ${esc((news.sources||[]).filter(x=>x.ok).map(x=>x.n).join(', '))}</div>`}
+async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Date.parse(news.got||0)<600000){renderNews();return}
+ newsBusy=true;renderNews();
+ try{const r=await fetch('/api/news',{cache:force?'no-store':'default'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.items))throw 0;j.got=new Date().toISOString();news=j;newsErr=false;LS.set('jiri-news',j)}catch(_){newsErr=true}
+ newsBusy=false;renderNews()}
+
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
- const pills=key==='nepodnikatel'?`<nav class="wrap pills" aria-label="Oblasti">${NP.map(x=>`<button class="pill" data-go="nepodnikatel-${x.id}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></span><span class="lb">${x.name}</span><span class="ar">${NEXT}</span></button>`).join('')}</nav>`:'';
+ const pills=key==='nepodnikatel'?pillsHTML(NP,'nepodnikatel'):'';
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
-function subpage(x){app.innerHTML=`<main class="world w-n"><header class="top"><div class="wrap"><button class="back" data-go="nepodnikatel" aria-label="Zpět na Jiřího NePodnikatele">${BACK}</button><div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1></div></header></main>`;document.body.style.background='var(--n-bg)'}
+function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance';
+ app.innerHTML=`<main class="world w-n"><header class="top"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button><div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1></div></header>${fin?newsHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+ document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}}
 
-function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=h.startsWith('nepodnikatel-')&&NP.find(x=>'nepodnikatel-'+x.id===h);if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp);else home();window.scrollTo(0,0)}
+function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
 function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
 function findSec(id){const k=cur();return k&&state[k].secs.find(s=>s.id===id)}
 
@@ -276,6 +338,8 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
   else if(a==='back'){mode='enter';entry='';lockView()}
   return}
  if(!unlocked)return;
+ const nb=e.target.closest('[data-n]');if(nb){if(nb.dataset.n==='tog'){newsUi.open=!newsUi.open;LS.set('jiri-news-ui',newsUi);document.getElementById('news').classList.toggle('closed',!newsUi.open);nb.setAttribute('aria-expanded',newsUi.open)}else loadNews(true);return}
+ const nf=e.target.closest('[data-nf]');if(nf){newsUi.f=nf.dataset.nf;LS.set('jiri-news-ui',newsUi);document.querySelectorAll('[data-nf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.nf===newsUi.f));renderNews();document.getElementById('nlist').scrollTop=0;return}
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
  const f=e.target.closest('[data-f]');if(f){const x=f.dataset.f;if(x==='backup')backupSheet();if(x==='restore')restoreSheet();if(x==='lock')lock();if(x==='pin'){changing=true;unlocked=false;mode='set';entry='';msg='';lockView()}return}
