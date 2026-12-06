@@ -109,10 +109,6 @@ textarea.code{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;overfl
 .lk.sm{font-size:14px;color:var(--p-mut)}
 .lrow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
 .lock .btn{flex:none;width:min(300px,100%);padding:0 18px}
-.lock .btn.red{background:#e5484d;color:#fff}
-.wipe{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(300px,100%)}
-.wipe p{min-height:0}
-.wipe .in{text-align:center;-webkit-user-select:text;user-select:text}
 @media(max-height:620px){.pad{grid-template-columns:repeat(3,60px);gap:10px 22px}.pad button{width:60px;height:60px;font-size:24px}.lock{gap:14px}}
 @media(orientation:landscape) and (max-height:520px){.lock{flex-direction:row;gap:12px 32px;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}.lock .lh{max-width:240px;gap:8px}.lock h2{font-size:24px}.pad{grid-template-columns:repeat(3,52px);gap:8px 20px}.pad button{width:52px;height:52px;font-size:22px}.lk{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.sheet,.dots.bad{animation:none}.door .go{transition:none}}
@@ -141,7 +137,7 @@ let art=null,timer=null,sheet=null;
 /* ---------- PIN zámek ---------- */
 const PK='jiri-pin',WK='jiri-pin-wait',LEN=4;
 const RK='jiri-reset';
-let pinRec=LS.get(PK),unlocked=false,mode=pinRec?'enter':'set',entry='',first='',busy=false,hiddenAt=0,msg='',changing=false,wipeOpen=false,rtok=null,sentAt=0,codeFails=0;
+let pinRec=LS.get(PK),unlocked=false,mode=pinRec?'enter':'set',entry='',first='',busy=false,hiddenAt=0,msg='',changing=false,rtok=null,sentAt=0,codeFails=0;
 {const r=LS.get(RK);if(r&&pinRec&&Date.now()-r.at<600000){rtok=r.t;sentAt=r.at;mode='code'}else LS.del(RK)}
 const need=()=>mode==='code'?6:LEN;
 const setTok=t=>{rtok=t;if(t){sentAt=Date.now();LS.set(RK,{t,at:sentAt})}else LS.del(RK)};
@@ -149,7 +145,7 @@ async function api(body){try{const r=await fetch('/api/reset',{method:'POST',hea
 async function sendCode(){if(busy)return;const w=60000-(Date.now()-sentAt);if(rtok&&w>0){say(`Další kód můžeš poslat za ${Math.ceil(w/1000)} s.`);return}
  busy=true;say('Posílám kód…');const r=await api({action:'send'});busy=false;
  if(r.token){setTok(r.token);codeFails=0;mode='code';entry='';msg=`Kód jsme poslali na ${r.to||'tvůj e-mail'}. Platí 10 minut.`;lockView()}
- else say({not_configured:'Obnova přes e-mail zatím není na Vercelu nastavená.',network:'Nepodařilo se spojit se serverem. Jsi připojený k internetu?'}[r.error]||'Kód se nepodařilo poslat. Zkus to za chvíli.')}
+ else say({not_configured:'Obnova přes e-mail zatím není nastavená. Do té doby pomůže jen smazat aplikaci z plochy a přidat ji znovu, tím se ale smažou i data.',network:'Nepodařilo se spojit se serverem. Jsi připojený k internetu?'}[r.error]||'Kód se nepodařilo poslat. Zkus to za chvíli.')}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function hashPin(pin,salt){const s=window.crypto&&crypto.subtle;
  if(s){const k=await s.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await s.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
@@ -158,17 +154,14 @@ function lockView(){const T={set:[changing?'Nový PIN':'Nastav si PIN','Čtyři 
  const n=need();let links='';
  if(mode==='enter')links='<button class="lk" data-lk="forgot">Zapomněl jsem PIN</button>';
  else if(mode==='set'&&changing)links='<button class="lk" data-lk="cancel">Zrušit změnu PINu</button>';
- else if(mode==='reset'||mode==='code')links=`<div class="lrow">${mode==='code'?'<button class="lk" data-lk="send">Poslat kód znovu</button>':''}<button class="lk" data-lk="back">Zpět na PIN</button></div><button class="lk sm" data-lk="nomail">Nemám přístup k e-mailu</button>`;
- const pad=wipeOpen?`<form class="wipe" id="wipe-f"><p>Bez e-mailu jde PIN obnovit jen smazáním všech dat v tomto zařízení. Máš-li zálohu, vrátíš ji pak tlačítkem Obnovit ze zálohy. Pro potvrzení napiš SMAZAT.</p><input class="in" id="w-t" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Pro potvrzení napiš SMAZAT"><button class="btn red">Smazat data a nastavit nový PIN</button><button type="button" class="lk" data-lk="nowipe">Zpět</button></form>`
-  :mode==='reset'?'<button class="btn pri" data-lk="send">Poslat kód na e-mail</button>'
+ else if(mode==='reset'||mode==='code')links=`<div class="lrow">${mode==='code'?'<button class="lk" data-lk="send">Poslat kód znovu</button>':''}<button class="lk" data-lk="back">Zpět na PIN</button></div>`;
+ const pad=mode==='reset'?'<button class="btn pri" data-lk="send">Poslat kód na e-mail</button>'
   :`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-k="${d}">${d}</button>`).join('')}<button class="ghost" data-k="" tabindex="-1" aria-hidden="true"></button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Smazat číslici">⌫</button></div>`;
- app.innerHTML=`<main class="lock"><div class="lh"><h2>${T[0]}</h2>${mode==='reset'||wipeOpen?'':`<div class="dots" id="dots" aria-label="Zadáno číslic: 0 z ${n}">${'<i></i>'.repeat(n)}</div>`}<p id="lmsg" role="status">${esc(msg||T[1])}</p></div><div class="lh">${pad}${wipeOpen?'':links}</div></main>`;
- const f=document.getElementById('wipe-f');if(f)f.addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('w-t').value.trim().toUpperCase()!=='SMAZAT'){say('Pro potvrzení napiš přesně SMAZAT.');return}
-  LS.del('jiri-zivot');LS.del(PK);LS.del(WK);setTok(null);state=mkDef();pinRec=null;wipeOpen=false;mode='set';entry='';msg='Data jsou smazaná. Nastav si nový PIN.';lockView()});
+ app.innerHTML=`<main class="lock"><div class="lh"><h2>${T[0]}</h2>${mode==='reset'?'':`<div class="dots" id="dots" aria-label="Zadáno číslic: 0 z ${n}">${'<i></i>'.repeat(n)}</div>`}<p id="lmsg" role="status">${esc(msg||T[1])}</p></div><div class="lh">${pad}${links}</div></main>`;
  document.body.style.background='var(--p-bg)';dots()}
 function dots(bad){const d=document.getElementById('dots');if(!d)return;[...d.children].forEach((x,i)=>x.classList.toggle('on',i<entry.length));d.setAttribute('aria-label',`Zadáno číslic: ${entry.length} z ${need()}`);if(bad){d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}}
 function say(t){msg=t;const p=document.getElementById('lmsg');if(p)p.textContent=t}
-async function key(k){if(busy||unlocked||wipeOpen||mode==='reset')return;if(k==='del'){entry=entry.slice(0,-1);dots();return}if(!/^\d$/.test(k))return;
+async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){entry=entry.slice(0,-1);dots();return}if(!/^\d$/.test(k))return;
  const w=LS.get(WK)||{f:0,u:0};if(mode==='enter'&&w.u>Date.now()){say(`Příliš mnoho pokusů. Zkus to za ${Math.ceil((w.u-Date.now())/1000)} s.`);return}
  if(entry.length>=need())return;entry+=k;dots();if(entry.length<need())return;
  busy=true;const e=entry;entry='';
@@ -180,8 +173,8 @@ async function key(k){if(busy||unlocked||wipeOpen||mode==='reset')return;if(k===
    else{codeFails++;dots(true);if(r.error==='expired'||r.error==='bad'||codeFails>=5){setTok(null);mode='reset';codeFails=0;msg=r.error==='expired'?'Kód vypršel. Pošli si nový.':'Příliš mnoho špatných pokusů. Pošli si nový kód.';lockView()}else say(r.error==='network'?'Nepodařilo se spojit se serverem. Jsi připojený k internetu?':'Kód nesedí. Zkus to znovu.')}}
   else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
  }finally{busy=false}}
-function open(){unlocked=true;msg='';wipeOpen=false;mode='enter';route()}
-function lock(){if(!pinRec)return;unlocked=false;mode='enter';entry='';msg='';wipeOpen=false;closeSheet();route()}
+function open(){unlocked=true;msg='';mode='enter';route()}
+function lock(){if(!pinRec)return;unlocked=false;mode='enter';entry='';msg='';closeSheet();route()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>60000)lock()});
 
 /* ---------- Obrázky ---------- */
@@ -203,13 +196,7 @@ function rowHTML(s,i){const k=s.kind;
  return `<button class="row" data-s="${s.id}" data-i="${i.id}"><span class="m"><span class="t">${esc(i.t)}</span>${i.n?`<span class="n">${esc(i.n)}</span>`:''}</span><span class="n" aria-hidden="true">›</span></button>`}
 
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
- app.innerHTML=`<main class="world ${cls}"><header class="top">${key==='podnikatel'?svgP:svgN}<div class="wrap"><button class="back" data-go="">‹ Zpět</button><h1>${esc(w.name)}</h1><div class="chips"><span class="chip">${esc(w.sub)}</span>${stats(w)}</div></div></header>
- ${w.secs.map(s=>`<section class="sec"><div class="wrap"><div class="sh"><h3>${esc(s.name)}</h3><button class="add" data-add="${s.id}">+ Přidat</button></div>
- ${s.kind==='stat'?`<div class="tiles">${s.items.map(i=>`<button class="tile" data-s="${s.id}" data-i="${i.id}"><span class="v">${esc(i.v)}</span><span class="t">${esc(i.t)}</span></button>`).join('')||'<div class="list"><div class="empty">Zatím nic. Přidej první číslo.</div></div>'}</div>`
- :`<div class="list">${s.items.map(i=>rowHTML(s,i)).join('')||'<div class="empty">Zatím prázdné. Klepni na Přidat.</div>'}</div>`}</div></section>`).join('')}
- <div class="foot wrap">
- <div class="tools"><button data-f="backup">Záloha</button><button data-f="restore">Obnovit ze zálohy</button><button data-f="lock">Zamknout</button><button data-f="pin">Změnit PIN</button></div>
- <button id="wipe">Smazat všechen obsah</button></div></main>`;
+ app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="">‹ Zpět</button><h1>${esc(w.name)}</h1></div></header></main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
 
 function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);if(h==='podnikatel'||h==='nepodnikatel')world(h);else home();window.scrollTo(0,0)}
@@ -264,15 +251,12 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
   else if(a==='forgot'){mode=rtok?'code':'reset';entry='';lockView()}
   else if(a==='send')sendCode();
   else if(a==='back'){mode='enter';entry='';lockView()}
-  else if(a==='nomail'){wipeOpen=true;lockView();setTimeout(()=>{const i=document.getElementById('w-t');if(i)i.focus()},50)}
-  else if(a==='nowipe'){wipeOpen=false;lockView()}
   return}
  if(!unlocked)return;
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
  const f=e.target.closest('[data-f]');if(f){const x=f.dataset.f;if(x==='backup')backupSheet();if(x==='restore')restoreSheet();if(x==='lock')lock();if(x==='pin'){changing=true;unlocked=false;mode='set';entry='';msg='';lockView()}return}
- const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}
- if(e.target.id==='wipe'){if(e.target.dataset.sure){for(const k of ['p','n'])for(const s of state[k].secs)s.items=[];commit();toast('Všechen obsah je smazaný.')}else{e.target.dataset.sure='1';e.target.textContent='Opravdu smazat všechno? Klepni znovu.'}}});
+ const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(!unlocked&&!e.metaKey&&!e.ctrlKey){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del')}});
 window.addEventListener('hashchange',route);
 route();
