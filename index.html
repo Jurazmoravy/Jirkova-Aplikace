@@ -121,16 +121,12 @@ textarea.code{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;overfl
 const HEAD=document.head.innerHTML.split('<style')[0];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const it=(t,n,x)=>Object.assign({id:uid(),t,n:n||''},x||{});
-const mkDef=()=>({ts:0,sample:true,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a cíle',secs:[
-  {id:'proj',name:'Projekty',kind:'progress',items:[it('E-shop s kávou','Web hotový, chybí platební brána',{v:70}),it('Konzultace pro firmy','První tři klienti',{v:35}),it('Mobilní aplikace','Zatím nápad a skici',{v:10})]},
-  {id:'cisla',name:'Čísla',kind:'stat',items:[it('Měsíční obrat','',{v:'48 000 Kč'}),it('Klienti','',{v:'12'}),it('Hodin týdně','',{v:'38'})]},
-  {id:'cile',name:'Cíle na tento rok',kind:'check',items:[it('Založit s.r.o.','',{d:true}),it('Obrat 100 000 Kč měsíčně','',{d:false}),it('Najmout prvního člověka','',{d:false}),it('Dva týdny volna bez notebooku','',{d:false})]},
-  {id:'napady',name:'Nápady',kind:'note',items:[it('Předplatné kávy','Balíček každý měsíc domů'),it('Podcast','Rozhovory se začínajícími podnikateli')]}]},
- n:{name:'Jiří NePodnikatel',sub:'Lidé, koníčky, návyky a sny',secs:[
-  {id:'lide',name:'Moji lidé',kind:'note',items:[it('Rodina','Nedělní obědy'),it('Přátelé','Čtvrteční večery')]},
-  {id:'konicky',name:'Koníčky',kind:'progress',items:[it('Kytara','Umím 8 akordů z 20',{v:40}),it('Kolo','Cíl 1 000 km za rok',{v:55})]},
-  {id:'navyky',name:'Návyky',kind:'check',items:[it('Spát 8 hodin','',{d:false}),it('Procházka 30 minut','',{d:true}),it('Bez mobilu po 22:00','',{d:false})]},
-  {id:'sny',name:'Sny',kind:'check',items:[it('Vidět polární záři','',{d:false}),it('Uběhnout půlmaraton','',{d:false}),it('Naučit se surfovat','',{d:false})]}]}});
+const sec=(id,name,kind)=>({id,name,kind,items:[]});
+const mkDef=()=>({ts:0,p:{name:'Jiří Podnikatel',sub:'Projekty, čísla a cíle',secs:[sec('proj','Projekty','progress'),sec('cisla','Čísla','stat'),sec('cile','Cíle na tento rok','check'),sec('napady','Nápady','note')]},
+ n:{name:'Jiří NePodnikatel',sub:'Lidé, koníčky, návyky a sny',secs:[sec('lide','Moji lidé','note'),sec('konicky','Koníčky','progress'),sec('navyky','Návyky','check'),sec('sny','Sny','check')]}});
+/* Ukázkový obsah ze staré verze: při prvním spuštění nové verze se smaže, vlastní položky zůstanou. */
+const SAMPLE=new Set(['E-shop s kávou|Web hotový, chybí platební brána|70','Konzultace pro firmy|První tři klienti|35','Mobilní aplikace|Zatím nápad a skici|10','Měsíční obrat||48 000 Kč','Klienti||12','Hodin týdně||38','Založit s.r.o.||','Obrat 100 000 Kč měsíčně||','Najmout prvního člověka||','Dva týdny volna bez notebooku||','Předplatné kávy|Balíček každý měsíc domů|','Podcast|Rozhovory se začínajícími podnikateli|','Rodina|Nedělní obědy|','Přátelé|Čtvrteční večery|','Kytara|Umím 8 akordů z 20|40','Kolo|Cíl 1 000 km za rok|55','Spát 8 hodin||','Procházka 30 minut||','Bez mobilu po 22:00||','Vidět polární záři||','Uběhnout půlmaraton||','Naučit se surfovat||']);
+const unsample=st=>{if(!st.sample)return false;for(const k of ['p','n'])for(const x of st[k].secs)x.items=x.items.filter(i=>!SAMPLE.has(`${i.t}|${i.n||''}|${i.v??''}`));delete st.sample;return true};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
@@ -138,6 +134,7 @@ const valid=s=>s&&typeof s==='object'&&['p','n'].every(k=>s[k]&&Array.isArray(s[
 let state=mkDef();
 try{const e=document.getElementById('data').textContent.trim();if(e){const d=JSON.parse(e);if(valid(d))state=d}}catch(_){}
 {const l=LS.get('jiri-zivot');if(valid(l)&&l.ts>(state.ts||0))state=l}
+if(unsample(state)){state.ts=Date.now();LS.set('jiri-zivot',state)}
 const app=document.getElementById('app');
 let art=null,timer=null,sheet=null;
 
@@ -193,7 +190,7 @@ const svgN=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria
 
 /* ---------- Obrazovky ---------- */
 function stats(w){const out=[];for(const s of w.secs){const a=s.items;if(!a.length)continue;if(s.kind==='check')out.push(`<span class="chip">${esc(s.name)} <b>${a.filter(i=>i.d).length}/${a.length}</b></span>`);if(s.kind==='progress')out.push(`<span class="chip">${esc(s.name)} <b>${Math.round(a.reduce((m,i)=>m+(+i.v||0),0)/a.length)} %</b></span>`)}return out.join('')}
-function teaser(w){const c=w.secs.filter(s=>s.kind==='check').flatMap(s=>s.items);const p=w.secs.filter(s=>s.kind==='progress').flatMap(s=>s.items);return `${p.length} rozjetých věcí · ${c.filter(i=>i.d).length} z ${c.length} splněno`}
+function teaser(w){const c=w.secs.filter(s=>s.kind==='check').flatMap(s=>s.items);const p=w.secs.filter(s=>s.kind==='progress').flatMap(s=>s.items);if(!c.length&&!p.length)return w.sub;const parts=[];if(p.length)parts.push(`Rozjeto: ${p.length}`);if(c.length)parts.push(`Splněno ${c.filter(i=>i.d).length} z ${c.length}`);return parts.join(' · ')}
 
 function home(){app.innerHTML=`<main class="home">
  <button class="door p" data-go="podnikatel">${svgP}<span class="tx"><h2>${esc(state.p.name)}</h2><p class="sub">${esc(teaser(state.p))}</p></span><span class="go" aria-hidden="true">→</span></button>
@@ -210,9 +207,9 @@ function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='p
  ${w.secs.map(s=>`<section class="sec"><div class="wrap"><div class="sh"><h3>${esc(s.name)}</h3><button class="add" data-add="${s.id}">+ Přidat</button></div>
  ${s.kind==='stat'?`<div class="tiles">${s.items.map(i=>`<button class="tile" data-s="${s.id}" data-i="${i.id}"><span class="v">${esc(i.v)}</span><span class="t">${esc(i.t)}</span></button>`).join('')||'<div class="list"><div class="empty">Zatím nic. Přidej první číslo.</div></div>'}</div>`
  :`<div class="list">${s.items.map(i=>rowHTML(s,i)).join('')||'<div class="empty">Zatím prázdné. Klepni na Přidat.</div>'}</div>`}</div></section>`).join('')}
- <div class="foot wrap">${state.sample?'Ukázkový obsah. Klepni na cokoli a přepiš to po svém.':''}
+ <div class="foot wrap">
  <div class="tools"><button data-f="backup">Záloha</button><button data-f="restore">Obnovit ze zálohy</button><button data-f="lock">Zamknout</button><button data-f="pin">Změnit PIN</button></div>
- <button id="wipe">Začít s prázdnou aplikací</button></div></main>`;
+ <button id="wipe">Smazat všechen obsah</button></div></main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
 
 function route(){closeSheet();if(!unlocked){lockView();return}const h=location.hash.slice(1);if(h==='podnikatel'||h==='nepodnikatel')world(h);else home();window.scrollTo(0,0)}
@@ -275,7 +272,7 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
  const f=e.target.closest('[data-f]');if(f){const x=f.dataset.f;if(x==='backup')backupSheet();if(x==='restore')restoreSheet();if(x==='lock')lock();if(x==='pin'){changing=true;unlocked=false;mode='set';entry='';msg='';lockView()}return}
  const r=e.target.closest('[data-i]');if(r){const s=findSec(r.dataset.s);if(s&&s.kind==='check'&&e.target.closest('[data-tick]')){const i=s.items.find(x=>x.id===r.dataset.i);i.d=!i.d;commit();return}openSheet(r.dataset.s,r.dataset.i);return}
- if(e.target.id==='wipe'){if(e.target.dataset.sure){for(const k of ['p','n'])for(const s of state[k].secs)s.items=[];state.sample=false;commit();toast('Vyčištěno. Teď je to celé tvoje.')}else{e.target.dataset.sure='1';e.target.textContent='Opravdu smazat všechno? Klepni znovu.'}}});
+ if(e.target.id==='wipe'){if(e.target.dataset.sure){for(const k of ['p','n'])for(const s of state[k].secs)s.items=[];commit();toast('Všechen obsah je smazaný.')}else{e.target.dataset.sure='1';e.target.textContent='Opravdu smazat všechno? Klepni znovu.'}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(!unlocked&&!e.metaKey&&!e.ctrlKey){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del')}});
 window.addEventListener('hashchange',route);
 route();
