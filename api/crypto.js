@@ -6,16 +6,21 @@ const IDS = {
   LINK: 'chainlink', AVAX: 'avalanche-2', POL: 'polygon-ecosystem-token', XLM: 'stellar', ATOM: 'cosmos',
   SHIB: 'shiba-inu', BCH: 'bitcoin-cash', TON: 'the-open-network',
 };
-const DAYS = { 1: 120, 7: 600, 30: 1800, 365: 3600 }; // délka grafu -> jak dlouho držet v cache (s)
+const DAYS = { 1: 120, 7: 600, 30: 1800, 365: 3600, max: 21600 }; // délka grafu -> jak dlouho držet v cache (s)
+// Celá historie (CoinGecko zdarma dává jen poslední rok): cena v EUR z burzy Kraken × kurz EUR/CZK z ČNB
+const KRAKEN = { BTC: 'XBTEUR', ETH: 'ETHEUR', SOL: 'SOLEUR', LTC: 'LTCEUR', ADA: 'ADAEUR', XRP: 'XRPEUR', DOGE: 'XDGEUR',
+  DOT: 'DOTEUR', USDT: 'USDTEUR', USDC: 'USDCEUR', LINK: 'LINKEUR', AVAX: 'AVAXEUR', XLM: 'XLMEUR', ATOM: 'ATOMEUR',
+  BCH: 'BCHEUR', TRX: 'TRXEUR', POL: 'POLEUR', SHIB: 'SHIBEUR', TON: 'TONEUR' };
+const CNB = 'https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/prumerne_mena.txt?mena=EUR';
 const API = 'https://api.coingecko.com/api/v3';
 
-async function get(url) {
+async function get(url, text) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), 8000);
   try {
     const r = await fetch(url, { signal: ac.signal, headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    return await r.json();
+    return text ? await r.text() : await r.json();
   } finally { clearTimeout(t); }
 }
 
@@ -28,27 +33,71 @@ function thin(p, max = 240) {
   return out;
 }
 
+// měsíční průměry EUR/CZK z ČNB -> funkce čas -> kurz
+async function eurCzk() {
+  const m = {}; let on = false;
+  try {
+    for (const line of (await get(CNB, true)).split(/\r?\n/)) {
+      if (/^rok\|/.test(line)) { if (on) break; on = true; continue; }
+      if (!on) continue;
+      if (!line.trim()) break;
+      const f = line.split('|'), y = +f[0], q = parseFloat(f[1]) || 1;
+      for (let i = 2; i < f.length; i++) { const v = parseFloat(String(f[i]).replace(',', '.')); if (v > 0) m[y * 12 + i - 2] = v / q; }
+    }
+  } catch (e) { /* bez ČNB použijeme přibližný kurz */ }
+  const keys = Object.keys(m).map(Number).sort((a, b) => a - b);
+  return (t) => {
+    if (!keys.length) return 25;
+    const d = new Date(t); let k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+    if (k < keys[0]) return m[keys[0]];
+    for (let i = 0; i < 36 && !m[k]; i++) k--;
+    return m[k] || m[keys[keys.length - 1]];
+  };
+}
+const KINT = { 1: 15, 7: 60, 30: 240, 365: 1440, max: 21600 }; // Kraken: minuty na jednu svíčku
+async function history(sym, rate, days = 'max') {
+  const pair = KRAKEN[sym]; if (!pair) return null;
+  const j = await get(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${KINT[days]}`);
+  if (!j || (j.error && j.error.length) || !j.result) return null;
+  const k = Object.keys(j.result).find((x) => x !== 'last');
+  const from = days === 'max' ? 0 : Date.now() - days * 864e5;
+  return (j.result[k] || []).map((c) => [c[0] * 1000, parseFloat(c[4]) * rate(c[0] * 1000)]).filter((x) => x[0] >= from && isFinite(x[1]) && x[1] > 0);
+}
+// náhradní aktuální cena z Krakenu (když CoinGecko odmítne): poslední cena a změna za 24 h
+async function krakenPrice(sym, rate) {
+  const h = await history(sym, rate, 7);
+  if (!h || h.length < 2) return null;
+  const last = h[h.length - 1], day = h.reduce((b, x) => (Math.abs(x[0] - (last[0] - 864e5)) < Math.abs(b[0] - (last[0] - 864e5)) ? x : b), h[0]);
+  return { p: last[1], ch: (last[1] / day[1] - 1) * 100 };
+}
+
 module.exports = async (req, res) => {
   const q = req.query || {};
   const syms = [...new Set(String(q.s || '').toUpperCase().split(',').filter((s) => IDS[s]))].slice(0, 10);
-  const days = DAYS[q.days] ? String(q.days) : '30';
+  const days = DAYS[q.days] ? String(q.days) : '30', max = days === 'max';
   if (!syms.length) return res.status(400).json({ error: 'symbols' });
   try {
     const ids = syms.map((s) => IDS[s]);
+    // hlavní zdroj CoinGecko (přímo v Kč); když odmítne nebo nemá data, použije se Kraken × kurz ČNB
     const [simple, ...charts] = await Promise.all([
-      get(`${API}/simple/price?ids=${ids.join(',')}&vs_currencies=czk&include_24hr_change=true`),
-      ...ids.map((id) => get(`${API}/coins/${id}/market_chart?vs_currency=czk&days=${days}`).catch(() => null)),
+      get(`${API}/simple/price?ids=${ids.join(',')}&vs_currencies=czk&include_24hr_change=true`).catch(() => null),
+      ...ids.map((id) => (max ? null : get(`${API}/coins/${id}/market_chart?vs_currency=czk&days=${days}`).catch(() => null))),
     ]);
+    let rate = null, backup = false;
+    const getRate = async () => rate || (rate = await eurCzk());
     const prices = {}, series = {};
-    syms.forEach((s, i) => {
-      const p = simple[IDS[s]];
+    await Promise.all(syms.map(async (s, i) => {
+      const p = simple && simple[IDS[s]];
       if (p && typeof p.czk === 'number') prices[s] = { p: p.czk, ch: typeof p.czk_24h_change === 'number' ? p.czk_24h_change : null };
-      const c = charts[i];
-      if (c && Array.isArray(c.prices)) series[s] = thin(c.prices.filter((x) => Array.isArray(x) && x.length === 2 && isFinite(x[0]) && isFinite(x[1])));
-    });
+      else { const kp = await krakenPrice(s, await getRate()).catch(() => null); if (kp) { prices[s] = kp; backup = true; } }
+      let pts = charts[i] && Array.isArray(charts[i].prices) ? charts[i].prices : null;
+      if (!pts) { pts = await history(s, await getRate(), max ? 'max' : +days).catch(() => null); if (pts && !max) backup = true; }
+      if (pts) series[s] = thin(pts.filter((x) => Array.isArray(x) && x.length === 2 && isFinite(x[0]) && isFinite(x[1])));
+    }));
     if (!Object.keys(prices).length) throw new Error('empty');
-    res.setHeader('Cache-Control', `s-maxage=${DAYS[days]}, stale-while-revalidate=${DAYS[days] * 4}`);
-    return res.status(200).json({ at: new Date().toISOString(), days: +days, prices, series });
+    const ttl = backup ? 60 : DAYS[days];
+    res.setHeader('Cache-Control', `s-maxage=${ttl}, stale-while-revalidate=${ttl * 4}`);
+    return res.status(200).json({ at: new Date().toISOString(), days: max ? 'max' : +days, prices, series });
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(502).json({ error: 'prices' });

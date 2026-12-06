@@ -173,6 +173,31 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .kbtn.sec{background:rgba(255,255,255,.85);color:var(--ink);border:1px solid var(--line);box-shadow:none;min-height:44px;font-size:15px}
 .kmsg{margin-top:12px;font-size:14px;font-weight:600;color:#3c7a37}
 .kmsg.err{color:#c0392b}
+.cpan .nh{padding:6px 10px 6px 12px}
+.cpan .ntog{gap:12px;min-height:64px}
+.cpan .cr{margin-left:auto}
+.cpin{padding:2px 16px 16px;border-top:1px solid rgba(42,33,28,.07)}
+.kst{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px 0 4px}
+.kst span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:2px}
+.kst b{font-size:16px;font-variant-numeric:tabular-nums}
+.kst small{font-size:12.5px;font-weight:600}
+.seg button{padding:0 4px;font-size:13px}
+.ch .mk{stroke:#fff;stroke-width:2}.ch .mk.buy{fill:#e2603f}.ch .mk.sell{fill:#4c6e47}
+.lg i.d{width:9px;height:9px;border:0;border-radius:50%;margin-right:5px}.lg i.d.buy{background:#e2603f}.lg i.d.sell{background:#4c6e47}
+.hbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;min-height:48px;padding:0 6px 0 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.65);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hbtn small{color:var(--mut);font-weight:600}
+.hbtn .chev svg{transition:transform .2s}
+.hbtn[aria-expanded=false] .chev svg{transform:rotate(-90deg)}
+.hbtn:focus-visible,.cpan .ntog:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hl{list-style:none;margin:8px 0 0;padding:0}
+.hi{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(42,33,28,.07)}
+.hi:last-child{border-bottom:0}
+.hk{flex:none;min-width:70px;text-align:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(42,33,28,.07);color:#6b5b50}
+.hk.k-buy{background:rgba(226,96,63,.12);color:#b1462a}.hk.k-sell{background:rgba(127,163,122,.18);color:#4c6e47}
+.hm{flex:1;min-width:0;display:flex;flex-direction:column}
+.hm b{font-size:14.5px;font-variant-numeric:tabular-nums}
+.hm small{font-size:12.5px;color:var(--mut)}
+.hv{flex:none;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
 .krow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.chev svg,.nbody,.news.closed .nbody{transition:none}.news.full{animation:none}}
 .foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
@@ -339,7 +364,7 @@ function setFull(on){const N=document.getElementById('news');newsFull=!!on&&!!N;
  N.classList.toggle('full',newsFull);const b=N.querySelector('.nfs');b.innerHTML=newsFull?FSX:FS;b.setAttribute('aria-label',newsFull?'Zavřít celou obrazovku':'Zprávy na celou obrazovku');
  N.setAttribute('role',newsFull?'dialog':'');N.setAttribute('aria-modal',newsFull?'true':'false');if(newsFull)N.setAttribute('aria-label','Finanční zprávy');b.focus()}
 setInterval(()=>{if(document.hidden||!unlocked)return;if(document.getElementById('nlist'))loadNews(false);if(document.getElementById('kw'))loadKr(false)},60000);
-window.addEventListener('resize',()=>{if(document.getElementById('kch'))drawChart()});
+window.addEventListener('resize',()=>{if(document.getElementById('kw')&&krCalc)coinList().forEach(drawChart)});
 async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Date.parse(news.got||0)<300000){renderNews();return}
  newsBusy=true;renderNews();
  try{const r=await fetch('/api/news',{cache:force?'no-store':'default'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.items))throw 0;j.got=new Date().toISOString();news=j;newsErr=false;LS.set('jiri-news',j)}catch(_){newsErr=true}
@@ -347,17 +372,22 @@ async function loadNews(force){if(newsBusy)return;if(!force&&news&&Date.now()-Da
 
 /* ---------- Kryptoměny: výpis z Anycoinu + živé kurzy ---------- */
 const COIN={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',LTC:'Litecoin',ADA:'Cardano',XRP:'XRP',DOGE:'Dogecoin',DOT:'Polkadot',USDT:'Tether',USDC:'USD Coin',BNB:'BNB',TRX:'TRON',LINK:'Chainlink',AVAX:'Avalanche',POL:'Polygon',XLM:'Stellar',ATOM:'Cosmos',SHIB:'Shiba Inu',BCH:'Bitcoin Cash',TON:'Toncoin'};
-const RANGES=[[1,'1 D','posledních 24 hodin'],[7,'7 D','posledních 7 dní'],[30,'1 M','poslední měsíc'],[365,'1 R','poslední rok']];
-let kr=LS.get('jiri-krypto')||{rows:[]},krUi=Object.assign({days:30,sel:''},LS.get('jiri-krypto-ui')||{}),krPx=LS.get('jiri-krypto-px'),krMkt={},krBusy=false,krErr=false,krMsg=null,krCalc=null;
+const RANGES=[['1','24 h','posledních 24 hodin'],['7','Týden','posledních 7 dní'],['30','Měsíc','poslední měsíc'],['365','Rok','poslední rok'],['max','Vše','celou dobu existence']];
+const MAIN=['BTC','ETH'];
+let kr=LS.get('jiri-krypto')||{rows:[]},krUi=LS.get('jiri-krypto-ui')||{},krPx=LS.get('jiri-krypto-px'),krMkt={},krBusy={},krErr=false,krMsg=null,krCalc=null;
 if(!Array.isArray(kr.rows))kr={rows:[]};
+for(const k of ['r','o','h'])if(!krUi[k]||typeof krUi[k]!=='object')krUi[k]=k==='o'?{BTC:true}:{};
+const saveUi=()=>LS.set('jiri-krypto-ui',{r:krUi.r,o:krUi.o,h:krUi.h});
+const rng=c=>RANGES.some(r=>r[0]===String(krUi.r[c]))?String(krUi.r[c]):'30';
 const czk=(v,d=0)=>new Intl.NumberFormat('cs-CZ',{style:'currency',currency:'CZK',maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
 const num=(v,d=2)=>new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:d}).format(v);
-const cmp=v=>new Intl.NumberFormat('cs-CZ',{notation:'compact',maximumFractionDigits:v>=1e5&&v<1e6?0:1}).format(v);
+const cmp=v=>new Intl.NumberFormat('cs-CZ',{notation:'compact',maximumFractionDigits:v>=1e5&&v<1e6||v<10?0:1}).format(v);
 const sg=(v,f)=>(v>0.004?'+':v<-0.004?'−':'')+f(Math.abs(v));
 const pc=v=>sg(v,x=>num(x,x<10?1:0)+' %');
 const cls=v=>v>0.004?'up':v<-0.004?'dn':'';
 const arr=v=>v>0.004?'▲ ':v<-0.004?'▼ ':'';
 const zaz=n=>n===1?'nový záznam':n>=2&&n<=4?'nové záznamy':'nových záznamů';
+const dt=t=>new Date(t).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'});
 
 function parseCSV(t,d){const R=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];
@@ -374,54 +404,53 @@ function readAnycoin(text){text=String(text).replace(/^﻿/,'');const h1=text.sp
   out.push({i,d:dt,t:String(r[I.t]||'').trim().toLowerCase().slice(0,40),a,c,o:String(r[I.o]||'').trim().slice(0,40)})}
  if(!out.length)throw'empty';return out}
 
-function crunch(rows){const C={},ord={};let cash=0;
- for(const r of rows){if(r.c==='CZK')cash+=r.a;else{const c=C[r.c]||(C[r.c]={q:0,bq:0,bk:0,sq:0,sk:0});c.q+=r.a}
-  if(r.o&&r.t.startsWith('trade'))(ord[r.o]||(ord[r.o]=[])).push(r)}
+function crunch(rows){const C={},ord={};let cash=0;const co=c=>C[c]||(C[c]={q:0,bq:0,bk:0,sq:0,sk:0,tx:[]});
+ for(const r of rows){if(r.c==='CZK')cash+=r.a;else co(r.c).q+=r.a;
+  if(r.o&&r.t.startsWith('trade'))(ord[r.o]||(ord[r.o]=[])).push(r);
+  else if(r.c!=='CZK'&&!/block/.test(r.t))co(r.c).tx.push({t:r.d,kind:r.t==='deposit'?'in':/^withdrawal/.test(r.t)?'out':'other',q:r.a,lab:r.t})}
  const ev=[];
  for(const list of Object.values(ord)){let k=0;const q={};for(const r of list){if(r.c==='CZK')k+=r.a;else q[r.c]=(q[r.c]||0)+r.a}
   const cs=Object.keys(q);if(cs.length!==1)continue;const c=cs[0],n=q[c],t=Math.min(...list.map(r=>r.d));
-  if(n>0&&k<0){C[c].bq+=n;C[c].bk+=-k;ev.push({t,c,n,k:-k})}else if(n<0&&k>0){C[c].sq+=-n;C[c].sk+=k;ev.push({t,c,n,k:0})}}
- for(const c of Object.values(C)){if(Math.abs(c.q)<1e-10)c.q=0;c.avg=c.bq?c.bk/c.bq:0;c.held=Math.max(0,Math.min(c.q,c.bq-c.sq));c.cost=c.held*c.avg}
+  if(n>0&&k<0){C[c].bq+=n;C[c].bk+=-k;C[c].tx.push({t,kind:'buy',q:n,k});ev.push({t,c,n,k:-k})}
+  else if(n<0&&k>0){C[c].sq+=-n;C[c].sk+=k;C[c].tx.push({t,kind:'sell',q:n,k});ev.push({t,c,n,k:0})}}
+ for(const c of Object.values(C)){if(Math.abs(c.q)<1e-10)c.q=0;c.avg=c.bq?c.bk/c.bq:0;c.held=Math.max(0,Math.min(c.q,c.bq-c.sq));c.cost=c.held*c.avg;c.tx.sort((a,b)=>b.t-a.t)}
  return{C,cash:Math.abs(cash)<.005?0:cash,ev:ev.sort((a,b)=>a.t-b.t)}}
 
 function krTotals(){const{C}=krCalc,P=(krPx&&krPx.prices)||{};let val=0,cost=0,pv=0,v24=0,unk=[];
  for(const[c,x]of Object.entries(C)){if(x.q<=0)continue;const p=P[c];if(!p){unk.push(c);continue}
   val+=x.q*p.p;cost+=x.cost;pv+=x.held*p.p;v24+=x.q*p.p/(1+(p.ch||0)/100)}
  return{val,cost,profit:pv-cost,pct:cost?(pv-cost)/cost*100:0,ch:v24?(val/v24-1)*100:0,unk}}
+const coinList=()=>{const C=krCalc?krCalc.C:{};return[...new Set(MAIN.concat(Object.keys(C).filter(c=>C[c].q>0)))]};
 
-function chartData(){const m=krMkt[krUi.days];if(!m||!krCalc)return null;const{C}=krCalc,now=Date.parse(m.at)||Date.now();
- if(krUi.sel){const s=m.series[krUi.sel];if(!s||s.length<2)return null;const pts=s.slice();const lp=m.prices[krUi.sel];if(lp&&now>pts[pts.length-1][0])pts.push([now,lp.p]);
-  const a=C[krUi.sel]&&C[krUi.sel].avg;return{pts,ref:a?pts.map(p=>[p[0],a]):null,refName:'Průměrná nákupní cena',name:'Cena '+(COIN[krUi.sel]||krUi.sel)}}
- const cs=Object.keys(C).filter(c=>C[c].q>0&&m.series[c]&&m.series[c].length>1);if(!cs.length)return null;
- const grid=m.series[cs.reduce((a,b)=>m.series[b].length>m.series[a].length?b:a)].map(p=>p[0]);if(now>grid[grid.length-1])grid.push(now);
- const rows=kr.rows,ev=krCalc.ev,q={},ptr={},inv={};let ri=0,ei=0;const pts=[],ref=[];
- for(const t of grid){
-  while(ri<rows.length&&rows[ri].d<=t){const r=rows[ri++];if(r.c!=='CZK')q[r.c]=(q[r.c]||0)+r.a}
-  while(ei<ev.length&&ev[ei].t<=t){const e=ev[ei++],o=inv[e.c]||(inv[e.c]={q:0,k:0});if(e.n>0){o.q+=e.n;o.k+=e.k}else if(o.q>0){const f=Math.min(1,-e.n/o.q);o.k-=o.k*f;o.q+=e.n}}
-  let v=0;for(const c of cs){const s=m.series[c];let j=ptr[c]||0;while(j+1<s.length&&s[j+1][0]<=t)j++;ptr[c]=j;const pr=t>=now&&m.prices[c]?m.prices[c].p:s[j][1];v+=Math.max(0,q[c]||0)*pr}
-  pts.push([t,v]);ref.push([t,Object.values(inv).reduce((a,o)=>a+Math.max(0,o.k),0)])}
- return{pts,ref,refName:'Investováno',name:'Hodnota portfolia'}}
-
-function drawChart(){const box=document.getElementById('kch');if(!box)return;const D=chartData();
+function chartData(c){const r=rng(c),m=krMkt[r];if(!m)return null;const s=m.series&&m.series[c];if(!s||s.length<2)return null;
+ const now=Date.parse(m.at)||Date.now(),pts=s.slice(),lp=m.prices[c];if(lp&&now>pts[pts.length-1][0])pts.push([now,lp.p]);
+ const x=krCalc&&krCalc.C[c],t0=pts[0][0];
+ const mk=x?x.tx.filter(e=>(e.kind==='buy'||e.kind==='sell')&&e.t>=t0&&e.q).map(e=>({t:e.t,p:Math.abs(e.k/e.q),kind:e.kind})):[];
+ return{pts,ref:x&&x.avg&&x.q>0?x.avg:0,mk,log:r==='max'}}
+function drawChart(c){const box=document.getElementById('kch-'+c);if(!box)return;const D=chartData(c),r=rng(c);
  if(!D){box.innerHTML=`<div class="nmsg">${krErr?'Graf se teď nepodařilo načíst.':'Načítám graf…'}</div>`;box._d=null;return}
- const W=Math.max(200,box.clientWidth||320),H=200,R=48,T=30,B=22,t0=D.pts[0][0],t1=D.pts[D.pts.length-1][0];
- const vs=D.pts.map(p=>p[1]).concat(D.ref?D.ref.map(p=>p[1]):[]);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){hi+=Math.max(1,hi*.01);lo-=Math.max(1,hi*.01)}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
- const X=t=>(t-t0)/(t1-t0||1)*(W-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B),pa=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
- const ticks=[lo+pd,(lo+hi)/2,hi-pd],d1=krUi.days==1,fd=t=>new Date(t).toLocaleString('cs-CZ',d1?{hour:'2-digit',minute:'2-digit'}:krUi.days==365?{month:'numeric',year:'numeric'}:{day:'numeric',month:'numeric'});
- const last=D.pts[D.pts.length-1],rg=RANGES.find(r=>r[0]==krUi.days);
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(D.name)} za ${rg?rg[2]:''}: od ${esc(czk(D.pts[0][1]))} do ${esc(czk(last[1]))}"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2603f" stop-opacity=".22"/><stop offset="1" stop-color="#e2603f" stop-opacity="0"/></linearGradient></defs>
+ const W=Math.max(200,box.clientWidth||300),H=190,R=50,T=30,B=22,t0=D.pts[0][0],t1=D.pts[D.pts.length-1][0];
+ const f=D.log?v=>Math.log10(Math.max(v,1e-9)):v=>v,fi=D.log?v=>10**v:v=>v;
+ const vs=D.pts.map(p=>p[1]).concat(D.ref?[D.ref]:[],D.mk.map(m=>m.p)).map(f);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){hi+=1;lo-=1}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+ const X=t=>(t-t0)/(t1-t0||1)*(W-R),Y=v=>T+(1-(f(v)-lo)/(hi-lo))*(H-T-B),pa=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ const ticks=[lo+pd,(lo+hi)/2,hi-pd].map(fi),rg=RANGES.find(x=>x[0]===r),last=D.pts[D.pts.length-1];
+ const fx=t=>new Date(t).toLocaleString('cs-CZ',r==='1'?{hour:'2-digit',minute:'2-digit'}:r==='max'?{year:'numeric'}:r==='365'?{month:'numeric',year:'numeric'}:{day:'numeric',month:'numeric'});
+ const ft=t=>new Date(t).toLocaleString('cs-CZ',r==='1'||r==='7'?{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',year:'numeric'});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cena ${esc(COIN[c]||c)} za ${rg[2]}: od ${esc(czk(D.pts[0][1]))} do ${esc(czk(last[1]))}"><defs><linearGradient id="kg-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2603f" stop-opacity=".22"/><stop offset="1" stop-color="#e2603f" stop-opacity="0"/></linearGradient></defs>
  ${ticks.map(v=>`<line class="gr" x1="0" x2="${W-R+6}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${W}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${esc(cmp(v))}</text>`).join('')}
- <path d="${pa(D.pts)}L${X(t1).toFixed(1)} ${H-B}L0 ${H-B}Z" fill="url(#kg)"/>${D.ref?`<path class="ref" d="${pa(D.ref)}"/>`:''}<path class="ln" d="${pa(D.pts)}"/>
- <text x="0" y="${H-4}">${esc(fd(t0))}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(fd(t1))}</text>
+ <path d="${pa(D.pts)}L${X(t1).toFixed(1)} ${H-B}L0 ${H-B}Z" fill="url(#kg-${c})"/>${D.ref?`<line class="ref" x1="0" x2="${(W-R).toFixed(1)}" y1="${Y(D.ref).toFixed(1)}" y2="${Y(D.ref).toFixed(1)}"/>`:''}<path class="ln" d="${pa(D.pts)}"/>
+ ${D.mk.map(m=>`<circle class="mk ${m.kind}" cx="${X(m.t).toFixed(1)}" cy="${Y(m.p).toFixed(1)}" r="4.5"/>`).join('')}
+ <text x="0" y="${H-4}">${esc(fx(t0))}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(fx(t1))}</text>
  <circle class="dt" cx="${X(t1).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="4"/>
- <g id="kcx" style="display:none"><line class="cx" y1="${T-6}" y2="${H-B}"/><circle class="dt" r="5"/></g></svg><div class="tip" id="ktip"></div>`;
- box._d={D,X,Y,W,fd:t=>new Date(t).toLocaleString('cs-CZ',d1?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'numeric',year:'numeric',...(krUi.days<=7?{hour:'2-digit',minute:'2-digit'}:{})})}}
-function scrub(e,box){const z=box._d;if(!z)return;const r=box.getBoundingClientRect(),x=(e.clientX-r.left)*(z.W/r.width),P=z.D.pts;
+ <g class="kcx" style="display:none"><line class="cx" y1="${T-6}" y2="${H-B}"/><circle class="dt" r="5"/></g></svg><div class="tip"></div>`;
+ box._d={pts:D.pts,ref:D.ref,mk:D.mk,X,Y,W,ft}}
+function scrub(e,box){const z=box._d;if(!z)return;const r=box.getBoundingClientRect(),x=(e.clientX-r.left)*(z.W/r.width),P=z.pts;
  let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(z.X(P[m][0])<x)lo=m;else hi=m}const i=Math.abs(z.X(P[lo][0])-x)<Math.abs(z.X(P[hi][0])-x)?lo:hi,p=P[i];
- const g=document.getElementById('kcx'),tip=document.getElementById('ktip'),cx=z.X(p[0]);g.style.display='';g.querySelector('line').setAttribute('x1',cx);g.querySelector('line').setAttribute('x2',cx);const c=g.querySelector('circle');c.setAttribute('cx',cx);c.setAttribute('cy',z.Y(p[1]));
- tip.innerHTML=`<b>${esc(czk(p[1]))}</b><br>${z.D.ref?esc(z.D.refName)+': '+esc(czk(z.D.ref[i][1]))+'<br>':''}${esc(z.fd(p[0]))}`;tip.style.display='block';
+ const g=box.querySelector('.kcx'),tip=box.querySelector('.tip'),cx=z.X(p[0]),l=g.querySelector('line'),c=g.querySelector('circle');g.style.display='';l.setAttribute('x1',cx);l.setAttribute('x2',cx);c.setAttribute('cx',cx);c.setAttribute('cy',z.Y(p[1]));
+ const near=z.mk.find(m=>Math.abs(z.X(m.t)-x)<10);
+ tip.innerHTML=`<b>${esc(czk(p[1]))}</b><br>${esc(z.ft(p[0]))}${near?`<br>${near.kind==='buy'?'Váš nákup':'Váš prodej'} za ${esc(czk(near.p))}`:z.ref?`<br>Váš průměrný nákup: ${esc(czk(z.ref))}`:''}`;tip.style.display='block';
  const px=cx*r.width/z.W,tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px-tw/2))+'px'}
-function unscrub(){const g=document.getElementById('kcx'),t=document.getElementById('ktip');if(g)g.style.display='none';if(t)t.style.display='none'}
+function unscrub(box){if(!box)return;const g=box.querySelector('.kcx'),t=box.querySelector('.tip');if(g)g.style.display='none';if(t)t.style.display='none'}
 
 const kryptoHTML=()=>`<section class="kw wrap" id="kw" aria-label="Moje kryptoměny"></section>`;
 function importCard(empty){const last=kr.rows.length?kr.rows[kr.rows.length-1].d:0;
@@ -430,37 +459,49 @@ function importCard(empty){const last=kr.rows.length?kr.rows[kr.rows.length-1].d
  <label class="kbtn${empty?'':' sec'}" for="kfile">${empty?'Vybrat výpis (CSV)':'Nahrát nový výpis'}</label>${empty?'':'</div>'}<input type="file" id="kfile" accept=".csv,text/csv,text/plain" class="vh">
  ${krMsg?`<div class="kmsg${krMsg.err?' err':''}" role="status">${esc(krMsg.t)}</div>`:''}
  <p class="kmeta">${empty?'Výpis zůstane jen v tomto telefonu. S účtem na Anycoinu se aplikace nijak nepropojuje a nic na něm nemůže změnit.':'Stačí vždy nahrát celý nový výpis. Obchody, které už aplikace zná, se nezdvojí.'}</p></div>`}
+function txHTML(c,e){const L={buy:'Nákup',sell:'Prodej',in:'Připsáno',out:'Odesláno'}[e.kind]||e.lab;
+ const unit=(e.kind==='buy'||e.kind==='sell')&&e.q?Math.abs(e.k/e.q):0;
+ return `<li class="hi"><span class="hk k-${e.kind}">${esc(L)}</span><span class="hm"><b>${e.q>0?'+':'−'}${esc(num(Math.abs(e.q),8))} ${esc(c)}</b><small>${esc(dt(e.t))}${unit?' · '+esc(czk(unit))+' za 1 '+esc(c):e.kind==='in'?' · převod nebo odměna':''}</small></span><span class="hv">${e.k?esc(sg(e.k,czk)):''}</span></li>`}
+function panelHTML(c){const{C}=krCalc,P=(krPx&&krPx.prices)||{},x=C[c]||{q:0,bq:0,bk:0,sq:0,sk:0,avg:0,held:0,cost:0,tx:[]},p=P[c],open=!!krUi.o[c],hist=!!krUi.h[c],r=rng(c);
+ const val=p?x.q*p.p:null,pr=p&&x.held?x.held*p.p-x.cost:null,nm=esc(COIN[c]||c);
+ return `<section class="news cpan${open?'':' closed'}" id="cp-${c}" aria-label="${nm}"><div class="nh"><button class="ntog" data-cp="${c}" aria-expanded="${open}" aria-controls="cpb-${c}"><span class="sym">${esc(c.slice(0,4))}</span><span class="cm"><span class="cn">${nm}</span><span class="cq">${x.q>0?esc(num(x.q,8))+' '+esc(c):'Zatím nemáte'}</span></span>
+  <span class="cr"><span class="cval">${val!=null&&x.q>0?esc(czk(val)):p?esc(czk(p.p)):'—'}</span>${p&&p.ch!=null?`<span class="cch ${cls(p.ch)}">${esc(pc(p.ch))} · 24 h</span>`:''}</span><span class="chev">${DOWN}</span></button></div>
+ <div class="nbody" id="cpb-${c}"><div class="nin"><div class="cpin">
+  <div class="kst"><div><span>Aktuální cena</span><b>${p?esc(czk(p.p)):'—'}</b></div><div><span>Hodnota vašich ${esc(c)}</span><b>${val!=null?esc(czk(val)):'—'}</b></div>
+  <div><span>Investováno</span><b>${esc(czk(x.bk))}</b></div><div><span>Zisk / ztráta</span><b class="${pr!=null?cls(pr):''}">${pr!=null?esc(sg(pr,czk))+' <small>('+esc(pc(x.cost?pr/x.cost*100:0))+')</small>':'—'}</b></div>
+  <div><span>Máte</span><b>${esc(num(x.q,8))} ${esc(c)}</b></div><div><span>Průměrná nákupní cena</span><b>${x.avg?esc(czk(x.avg)):'—'}</b></div>${x.sk?`<div><span>Prodáno za</span><b>${esc(czk(x.sk))}</b></div>`:''}</div>
+  <div class="seg" role="group" aria-label="Období grafu ${nm}">${RANGES.map(([d,l,t])=>`<button data-kr="${c}|${d}" aria-pressed="${r===d}" aria-label="${t}">${l}</button>`).join('')}</div>
+  <div class="ch" id="kch-${c}"></div>
+  <div class="lg"><span><i></i>Cena</span>${x.avg&&x.q>0?'<span><i class="r"></i>Váš průměrný nákup</span>':''}${x.tx.some(e=>e.kind==='buy')?'<span><i class="d buy"></i>Nákup</span>':''}${x.tx.some(e=>e.kind==='sell')?'<span><i class="d sell"></i>Prodej</span>':''}</div>
+  <button class="hbtn" data-ch="${c}" aria-expanded="${hist}" aria-controls="hl-${c}"><span>Historie nákupů a prodejů <small>(${x.tx.length})</small></span><span class="chev">${DOWN}</span></button>
+  <ul class="hl" id="hl-${c}"${hist?'':' hidden'}>${x.tx.length?x.tx.map(e=>txHTML(c,e)).join(''):'<li class="nmsg">Zatím žádné obchody s touto měnou.</li>'}</ul>
+ </div></div></div></section>`}
 function renderKrypto(){const W=document.getElementById('kw');if(!W)return;
  if(!kr.rows.length){krCalc=null;W.innerHTML=importCard(true);return}
- krCalc=crunch(kr.rows);const{C,cash}=krCalc,P=(krPx&&krPx.prices)||{},T=krTotals(),sel=krUi.sel&&C[krUi.sel]&&C[krUi.sel].q>0?krUi.sel:'';krUi.sel=sel;
- const coins=Object.keys(C).filter(c=>C[c].q>0).sort((a,b)=>(C[b].q*((P[b]||{}).p||0))-(C[a].q*((P[a]||{}).p||0)));
- let hero;
- if(!krPx)hero=`<div class="kl">Hodnota portfolia</div><div class="kv">—</div><div class="kmeta">${krErr?'Kurzy se teď nepodařilo načíst. Zkusím to znovu za chvíli.':'Načítám aktuální kurzy…'}</div>`;
- else if(sel){const x=C[sel],p=P[sel];hero=`<div class="kl">${esc(COIN[sel]||sel)} · aktuální cena</div><div class="kv">${p?esc(czk(p.p)):'—'}</div>${p&&p.ch!=null?`<div class="kd ${cls(p.ch)}">${arr(p.ch)}${esc(pc(p.ch))} <small>za 24 h</small></div>`:''}
-  <div class="kmeta">Máte ${esc(num(x.q,8))} ${esc(sel)}${p?' = '+esc(czk(x.q*p.p)):''}${x.avg?' · průměrná nákupní cena '+esc(czk(x.avg)):''}</div>`}
- else hero=`<div class="kl">Hodnota portfolia</div><div class="kv">${esc(czk(T.val))}</div>${T.cost?`<div class="kd ${cls(T.profit)}">${arr(T.profit)}${esc(sg(T.profit,czk))} (${esc(pc(T.pct))}) <small>od nákupu</small></div>`:''}
+ krCalc=crunch(kr.rows);const{cash}=krCalc,T=krTotals();
+ const hero=!krPx?`<div class="kl">Hodnota portfolia</div><div class="kv">—</div><div class="kmeta">${krErr?'Kurzy se teď nepodařilo načíst. Zkusím to znovu za chvíli.':'Načítám aktuální kurzy…'}</div>`
+  :`<div class="kl">Hodnota portfolia</div><div class="kv">${esc(czk(T.val))}</div>${T.cost?`<div class="kd ${cls(T.profit)}">${arr(T.profit)}${esc(sg(T.profit,czk))} (${esc(pc(T.pct))}) <small>od nákupu</small></div>`:''}
   <div class="kmeta">Investováno ${esc(czk(T.cost))} · za 24 h <span class="${cls(T.ch)}">${esc(pc(T.ch))}</span>${T.unk.length?'<br>Bez kurzu: '+esc(T.unk.join(', ')):''}</div>`;
- W.innerHTML=`<div class="kc">${hero}<div class="seg" role="group" aria-label="Období grafu">${RANGES.map(([d,l,t])=>`<button data-kd="${d}" aria-pressed="${krUi.days==d}" aria-label="${t}">${l}</button>`).join('')}</div>
-  <div class="ch" id="kch"></div><div class="lg"><span><i></i>${sel?'Cena':'Hodnota'}</span><span><i class="r"></i>${sel?'Průměrná nákupní cena':'Investováno'}</span></div></div>
-  ${coins.map(c=>{const x=C[c],p=P[c],v=p?x.q*p.p:null,pr=p&&x.held?x.held*p.p-x.cost:null;
-   return `<button class="coin" data-kc="${esc(c)}" aria-pressed="${sel===c}"><span class="sym">${esc(c.slice(0,4))}</span><span class="cm"><span class="cn">${esc(COIN[c]||c)}</span><span class="cq">${esc(num(x.q,8))} ${esc(c)}</span>${pr!=null?`<span class="cp">Zisk <span class="${cls(pr)}">${esc(sg(pr,czk))} (${esc(pc(x.cost?pr/x.cost*100:0))})</span></span>`:''}</span>
-   <span class="cr"><span class="cval">${v!=null?esc(czk(v)):'—'}</span>${p&&p.ch!=null?`<span class="cch ${cls(p.ch)}">${esc(pc(p.ch))} · 24 h</span>`:''}</span></button>`}).join('')}
-  <p class="kh">${sel?'Klepnutím na měnu znovu se vrátíte k celému portfoliu.':'Klepnutím na měnu zobrazíte její graf.'}</p>
+ W.innerHTML=`<div class="kc">${hero}</div>${coinList().map(panelHTML).join('')}
   ${cash>=1?`<div class="kc krow"><span class="kl">Volné koruny na Anycoinu</span><b>${esc(czk(cash))}</b></div>`:''}
-  ${importCard(false)}<p class="kh">Kurzy: CoinGecko${krPx?' · '+esc(hm(krPx.at)):''}</p>`;
- drawChart()}
-async function loadKr(force){if(!kr.rows.length)return;const syms=Object.keys(crunch(kr.rows).C).filter(c=>COIN[c]),d=krUi.days,m=krMkt[d];
- if(!syms.length)return;if(!force&&m&&Date.now()-m.got<(d==1?60000:300000)&&syms.every(s=>m.prices[s])){renderKrypto();return}
- if(krBusy)return;krBusy=true;
- try{const r=await fetch('/api/crypto?s='+syms.join(',')+'&days='+d);if(!r.ok)throw 0;const j=await r.json();if(!j||!j.prices||!j.series)throw 0;j.got=Date.now();krMkt[d]=j;krPx={at:j.at,prices:j.prices};LS.set('jiri-krypto-px',krPx);krErr=false}catch(_){krErr=true}
- krBusy=false;renderKrypto();if(krUi.days!=d)loadKr(false)}
+  ${importCard(false)}<p class="kh">Kurzy: CoinGecko${krPx?' · '+esc(hm(krPx.at)):''} · celá historie: Kraken a ČNB</p>`;
+ coinList().forEach(drawChart)}
+async function fetchKr(d,syms,force){const m=krMkt[d],ttl=d==='1'?60000:d==='max'?3600000:300000;
+ if(!force&&m&&Date.now()-m.got<ttl&&syms.every(s=>m.prices[s]))return false;
+ if(krBusy[d])return false;krBusy[d]=true;
+ try{const r=await fetch('/api/crypto?s='+syms.join(',')+'&days='+d);if(!r.ok)throw 0;const j=await r.json();if(!j||!j.prices||!j.series)throw 0;j.got=Date.now();krMkt[d]=j;
+  if(!krPx||Date.parse(j.at)>=Date.parse(krPx.at)){krPx={at:j.at,prices:j.prices};LS.set('jiri-krypto-px',krPx)}krErr=false}catch(_){krErr=true}
+ krBusy[d]=false;return true}
+async function loadKr(force){if(!kr.rows.length)return;if(!krCalc)krCalc=crunch(kr.rows);const syms=coinList().filter(c=>COIN[c]);if(!syms.length)return;
+ let need=[...new Set(syms.filter(c=>krUi.o[c]).map(rng))];if(!need.length)need=['1'];
+ const ch=await Promise.all(need.map(d=>fetchKr(d,syms,force)));if(ch.some(Boolean))renderKrypto()}
 async function importFile(f){krMsg=null;
  if(!f)return;if(f.size>5e6){krMsg={err:true,t:'Soubor je moc velký. Vyberte prosím výpis z Anycoinu (CSV).'};return renderKrypto()}
  let rows;try{rows=readAnycoin(await f.text())}catch(e){krMsg={err:true,t:e==='format'?'Tohle nevypadá jako výpis z Anycoinu. Stáhněte ho prosím v Transakce → Export (CSV).':'Ve výpisu jsem nenašel žádné záznamy.'};return renderKrypto()}
  const known=new Set(kr.rows.map(r=>r.i)),add=[];for(const r of rows)if(!known.has(r.i)){known.add(r.i);add.push(r)}
  const next={rows:kr.rows.concat(add).sort((a,b)=>a.d-b.d),imp:Date.now()};
  if(!LS.set('jiri-krypto',next)){krMsg={err:true,t:'Výpis se nepodařilo uložit, v telefonu došlo místo pro aplikaci.'};return renderKrypto()}
- kr=next;krMkt={};const dup=rows.length-add.length;
+ kr=next;const dup=rows.length-add.length;
  krMsg={t:add.length?`Hotovo: ${add.length} ${zaz(add.length)}${dup?`, ${dup} už bylo nahráno dřív`:''}.`:'Nic nového, všechny záznamy už aplikace zná.'};renderKrypto();loadKr(true)}
 
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
@@ -521,10 +562,10 @@ for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventLi
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouch<300&&!e.target.closest('a,button,input,textarea,select,label'))e.preventDefault();lastTouch=t},{passive:false});
 app.addEventListener('change',e=>{if(unlocked&&e.target.id==='kfile'){const f=e.target.files&&e.target.files[0];e.target.value='';importFile(f)}});
-app.addEventListener('pointermove',e=>{const b=e.target.closest('#kch');if(b)scrub(e,b)});
-app.addEventListener('pointerdown',e=>{const b=e.target.closest('#kch');if(b)scrub(e,b)});
-for(const ev of ['pointerleave','pointercancel'])app.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#kch'))unscrub()},true);
-app.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&e.target.closest('#kch'))setTimeout(unscrub,1500)});
+app.addEventListener('pointermove',e=>{const b=e.target.closest('.ch');if(b)scrub(e,b)});
+app.addEventListener('pointerdown',e=>{const b=e.target.closest('.ch');if(b)scrub(e,b)});
+for(const ev of ['pointerleave','pointercancel'])app.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.ch');if(b)unscrub(b)},true);
+app.addEventListener('pointerup',e=>{const b=e.target.closest('.ch');if(b&&e.pointerType!=='mouse')setTimeout(()=>unscrub(b),1500)});
 app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e.detail===0&&k.dataset.k)key(k.dataset.k);return}
  const lk=e.target.closest('[data-lk]');if(lk){const a=lk.dataset.lk;if(a!=='send')msg='';
   if(a==='cancel'){changing=false;unlocked=true;route()}
@@ -534,8 +575,9 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
   return}
  if(!unlocked)return;
  const nb=e.target.closest('[data-n]');if(nb){if(nb.dataset.n==='fs')setFull(!newsFull);else if(nb.dataset.n==='tog'){if(newsFull)return;newsUi.open=!newsUi.open;LS.set('jiri-news-ui',newsUi);document.getElementById('news').classList.toggle('closed',!newsUi.open);nb.setAttribute('aria-expanded',newsUi.open)}else loadNews(true);return}
- const kd=e.target.closest('[data-kd]');if(kd){krUi.days=+kd.dataset.kd;LS.set('jiri-krypto-ui',krUi);renderKrypto();loadKr(false);return}
- const kc=e.target.closest('[data-kc]');if(kc){krUi.sel=krUi.sel===kc.dataset.kc?'':kc.dataset.kc;LS.set('jiri-krypto-ui',krUi);renderKrypto();document.getElementById('kw').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const cp=e.target.closest('[data-cp]');if(cp){const c=cp.dataset.cp,P=document.getElementById('cp-'+c);krUi.o[c]=!krUi.o[c];saveUi();P.classList.toggle('closed',!krUi.o[c]);cp.setAttribute('aria-expanded',!!krUi.o[c]);if(krUi.o[c]){drawChart(c);loadKr(false)}return}
+ const krr=e.target.closest('[data-kr]');if(krr){const[c,d]=krr.dataset.kr.split('|');krUi.r[c]=d;saveUi();krr.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===krr));drawChart(c);loadKr(false);return}
+ const chh=e.target.closest('[data-ch]');if(chh){const c=chh.dataset.ch;krUi.h[c]=!krUi.h[c];saveUi();document.getElementById('hl-'+c).hidden=!krUi.h[c];chh.setAttribute('aria-expanded',!!krUi.h[c]);return}
  const nf=e.target.closest('[data-nf]');if(nf){newsUi.f=nf.dataset.nf;LS.set('jiri-news-ui',newsUi);document.querySelectorAll('[data-nf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.nf===newsUi.f));renderNews();document.getElementById('nlist').scrollTop=0;return}
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
