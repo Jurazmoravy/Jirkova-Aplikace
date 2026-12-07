@@ -724,7 +724,7 @@ function auSheet(kind,id){const L=au[kind],x=id?L.find(e=>e.id===id):null;
   au[kind]=x?L.map(e=>e===x?o:e):L.concat(o);if(!saveAu())return bad('Nepodařilo se uložit, v telefonu došlo místo pro aplikaci.');auUi.o[kind]=true;LS.set('jiri-auto-ui',auUi);closeSheet();renderAuto();toast(x?'Uloženo':'Přidáno')})}
 
 /* ---------- Bankovnictví ---------- */
-// Výpis (CSV) se čte jen v telefonu. Uložená data jsou zašifrovaná klíčem odvozeným z PINu (AES-GCM), klíč existuje jen v paměti, dokud je aplikace odemčená.
+// Výpis (PDF nebo CSV) se čte jen v telefonu. Uložená data jsou zašifrovaná klíčem odvozeným z PINu (AES-GCM), klíč existuje jen v paměti, dokud je aplikace odemčená.
 const BI={
  cart:'<path d="M4 5h2l1.6 9.2a1.5 1.5 0 0 0 1.5 1.3h7.6a1.5 1.5 0 0 0 1.5-1.2L19.5 8H7"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/>',
  fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 4-3.5 7.5H17"/>',
@@ -818,9 +818,142 @@ function readBank(text){text=String(text).replace(/^﻿/,'');const lines=text.sp
   const parts=[];for(const i of C.m){const v=String(r[i]||'').replace(/\s+/g,' ').trim();if(v&&!parts.some(p=>p.includes(v)))parts.push(v)}
   let m=parts.join(' · ').slice(0,160),n=String((C.n>=0&&r[C.n])||(C.n2>=0&&r[C.n2])||'').replace(/\s+/g,' ').trim();
   if(!n){const x=m.match(/(?:n[aá]kup|platba kartou|karetn[ií] transakce|purchase)[^:]*:\s*([^,;·]+)/i);n=x?x[1].trim():(parts[0]||'').split(/[,;]/)[0].trim()}
-  const full=' '+nrm(n+' '+m)+' ',raw=n,base=`${dd}|${a}|${raw}|${m}`;seen[base]=(seen[base]||0)+1;
-  const id=C.id>=0&&String(r[C.id]||'').trim()?'b'+fnv('b:'+String(r[C.id]).trim()):'h'+fnv(base+'#'+seen[base]);
-  const y=ptype(a,full);out.push({i:id,d:dd,a:Math.round(a*100)/100,n:/bankomat|Poplatek/.test(y)?(y==='Poplatek'?'Bankovní poplatek':'Bankomat'):(y==='Platba kartou'?cleanName(n,a).split(' ').slice(0,2).join(' '):cleanName(n,a)),y,h:autoCatText(a,full)})}
+  pushTx(out,seen,dd,a,n,m,C.id>=0&&String(r[C.id]||'').trim()?String(r[C.id]).trim():null)}
+ if(!out.length)throw'empty';return out}
+// uloží se jen datum, částka, typ platby, kategorie a očištěný název; text z výpisu se zahodí
+function pushTx(out,seen,dd,a,n,m,idRaw,base){const full=' '+nrm(n+' '+m)+' ';base=base||`${dd}|${a}|${n}|${m}`;seen[base]=(seen[base]||0)+1;
+ const id=idRaw?'b'+fnv('b:'+idRaw):'h'+fnv(base+'#'+seen[base]),y=ptype(a,full);
+ out.push({i:id,d:dd,a:Math.round(a*100)/100,n:/bankomat|Poplatek/.test(y)?(y==='Poplatek'?'Bankovní poplatek':'Bankomat'):(y==='Platba kartou'?cleanName(n,a).split(' ').slice(0,2).join(' '):cleanName(n,a)),y,h:autoCatText(a,full)})}
+// ---- PDF výpis: přečte se přímo v telefonu, nikam se neposílá ----
+class PS{constructor(s){this.s=s}}class PR{constructor(n,g){this.n=n;this.g=g}}class PO{constructor(o){this.op=o}}
+const PEND={},latin=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return s},lb=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const PWS=' \t\r\n\f\0',PDL='()<>[]{}/%',REFRE=/\s+(\d+)\s+R(?=[\s\/\[\]<>()%]|$)/y;
+function pv(S,i){const n=S.length;for(;;){while(i<n&&PWS.includes(S[i]))i++;if(S[i]==='%'){while(i<n&&S[i]!=='\n'&&S[i]!=='\r')i++;continue}break}
+ if(i>=n)return[PEND,i];const c=S[i];
+ if(c==='<'&&S[i+1]==='<'){i+=2;const o={};for(;;){const[k,j]=pv(S,i);i=j;if(k===PEND||(k instanceof PO&&k.op==='>>'))break;const[v,j2]=pv(S,i);i=j2;if(v===PEND)break;if(typeof k==='string')o[k]=v}return[o,i]}
+ if(c==='>'&&S[i+1]==='>')return[new PO('>>'),i+2];
+ if(c==='<'){const e=S.indexOf('>',i);const h=S.slice(i+1,e<0?n:e).replace(/[^0-9a-f]/gi,'');let s='';for(let k=0;k<h.length;k+=2)s+=String.fromCharCode(parseInt((h[k]+(h[k+1]||'0')),16));return[new PS(s),e<0?n:e+1]}
+ if(c==='('){let d=1,s='';i++;while(i<n){const ch=S[i++];if(ch==='\\'){const x=S[i++];const E={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};if(E[x])s+=E[x];else if(x>='0'&&x<='7'){let o=x;while(o.length<3&&S[i]>='0'&&S[i]<='7')o+=S[i++];s+=String.fromCharCode(parseInt(o,8)&255)}else if(x==='\r'){if(S[i]==='\n')i++}else if(x!=='\n')s+=x}
+  else if(ch==='('){d++;s+=ch}else if(ch===')'){if(!--d)break;s+=ch}else s+=ch}return[new PS(s),i]}
+ if(c==='['){i++;const a=[];for(;;){const[v,j]=pv(S,i);i=j;if(v===PEND||(v instanceof PO&&v.op===']'))break;a.push(v)}return[a,i]}
+ if(c===']'||c==='{'||c==='}')return[new PO(c),i+1];
+ if(c==='/'){let j=i+1;while(j<n&&!PWS.includes(S[j])&&!PDL.includes(S[j]))j++;return[S.slice(i+1,j).replace(/#([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))),j]}
+ let j=i;while(j<n&&!PWS.includes(S[j])&&!PDL.includes(S[j]))j++;if(j===i)j++;const w=S.slice(i,j);
+ if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(w)){const v=parseFloat(w);if(/^\d+$/.test(w)){REFRE.lastIndex=j;const m=REFRE.exec(S);if(m)return[new PR(v,+m[1]),REFRE.lastIndex]}return[v,j]}
+ if(w==='true')return[true,j];if(w==='false')return[false,j];if(w==='null')return[null,j];return[new PO(w),j]}
+async function inflate(u,raw){const ds=new DecompressionStream(raw?'deflate-raw':'deflate'),w=ds.writable.getWriter();w.write(u).catch(()=>{});w.close().catch(()=>{});
+ const r=ds.readable.getReader(),out=[];let n=0;try{for(;;){const{done,value}=await r.read();if(done)break;out.push(value);n+=value.length}}catch(_){}
+ if(!n&&!raw&&u.length>2)return inflate(u.subarray(2),true);return cat(...out)}
+function md5(u){const K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*2**32)|0;
+ const n=u.length,L=((n+8>>6)+1)*64,b=new Uint8Array(L);b.set(u);b[n]=128;const dv=new DataView(b.buffer);dv.setUint32(L-8,n*8>>>0,true);dv.setUint32(L-4,Math.floor(n/2**29),true);
+ let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
+ for(let o=0;o<L;o+=64){let A=a0,B=b0,C=c0,D=d0;for(let i=0;i<64;i++){const r=i>>4;let F,g;if(r===0){F=(B&C)|(~B&D);g=i}else if(r===1){F=(D&B)|(~D&C);g=(5*i+1)&15}else if(r===2){F=B^C^D;g=(3*i+5)&15}else{F=C^(B|~D);g=(7*i)&15}
+  const s=S[r*4+(i&3)];F=(F+A+K[i]+dv.getInt32(o+g*4,true))|0;A=D;D=C;C=B;B=(B+((F<<s)|(F>>>(32-s))))|0}a0=a0+A|0;b0=b0+B|0;c0=c0+C|0;d0=d0+D|0}
+ const out=new Uint8Array(16),ov=new DataView(out.buffer);[a0,b0,c0,d0].forEach((v,i)=>ov.setInt32(i*4,v,true));return out}
+function rc4(k,d){const s=new Uint8Array(256);for(let i=0;i<256;i++)s[i]=i;for(let i=0,j=0;i<256;i++){j=(j+s[i]+k[i%k.length])&255;const t=s[i];s[i]=s[j];s[j]=t}
+ const o=new Uint8Array(d.length);for(let n=0,i=0,j=0;n<d.length;n++){i=(i+1)&255;j=(j+s[i])&255;const t=s[i];s[i]=s[j];s[j]=t;o[n]=d[n]^s[(s[i]+s[j])&255]}return o}
+const dig=async(a,u)=>new Uint8Array(await crypto.subtle.digest(a,u)),aesKey=(k,u)=>crypto.subtle.importKey('raw',k,'AES-CBC',false,u);
+async function aesDec(k,d){if(d.length<32||d.length%16)return new Uint8Array(0);try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv:d.subarray(0,16)},await aesKey(k,['decrypt']),d.subarray(16)))}catch(_){return new Uint8Array(0)}}
+async function aesNoPad(k,iv,c){const key=await aesKey(k,['encrypt','decrypt']),last=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:c.subarray(c.length-16)},key,new Uint8Array(0)));
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv},key,cat(c,last)))}
+async function h2b(salt){let K=await dig('SHA-256',salt);for(let i=0;;i++){const K1=new Uint8Array(64*K.length);for(let j=0;j<64;j++)K1.set(K,j*K.length);
+ const E=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:K.subarray(16,32)},await aesKey(K.subarray(0,16),['encrypt']),K1)).subarray(0,K1.length);
+ let m=0;for(let j=0;j<16;j++)m+=E[j];K=await dig(['SHA-256','SHA-384','SHA-512'][m%3],E);if(i>=63&&E[E.length-1]<=i-32)break}return K.subarray(0,32)}
+// výpisy bývají zamčené jen proti úpravám (prázdné heslo pro čtení) – to umíme odemknout; s heslem pro otevření ne
+async function pdfCrypt(E,id0){if(E.Filter!=='Standard')throw'pdfpw';const R=E.R|0,V=E.V|0,O=lb(E.O.s),U=lb(E.U.s);
+ const cf=E.CF&&E.StmF&&E.CF[E.StmF],cfm=E.StmF==='Identity'?'None':cf?cf.CFM:'V2';if(cfm==='None')return null;
+ if(R>=5){const h=s=>R>=6?h2b(s):dig('SHA-256',s),eq=(a,b)=>a.every((x,i)=>x===b[i]);if(!eq((await h(U.subarray(32,40))),U.subarray(0,32)))throw'pdfpw';
+  const fk=await aesNoPad(await h(U.subarray(40,48)),new Uint8Array(16),lb(E.UE.s));return(n,g,d)=>aesDec(fk,d)}
+ const PAD=lb('\x28\xbf\x4e\x5e\x4e\x75\x8a\x41\x64\x00\x4e\x56\xff\xfa\x01\x08\x2e\x2e\x00\xb6\xd0\x68\x3e\x80\x2f\x0c\xa9\xfe\x64\x53\x69\x7a');
+ const len=R===2?5:((E.Length|0)||(V>=4?128:40))/8,P=E.P|0,pb=new Uint8Array([P&255,P>>8&255,P>>16&255,P>>>24&255]);
+ let k=md5(cat(PAD,O,pb,lb(id0),R>=4&&E.EncryptMetadata===false?new Uint8Array([255,255,255,255]):new Uint8Array(0)));if(R>=3)for(let i=0;i<50;i++)k=md5(k.subarray(0,len));k=k.subarray(0,len);
+ let x;if(R===2)x=rc4(k,PAD);else{x=rc4(k,md5(cat(PAD,lb(id0))));for(let i=1;i<20;i++)x=rc4(k.map(b=>b^i),x)}if(!x.subarray(0,16).every((b,i)=>b===U[i]))throw'pdfpw';
+ const aes=cfm==='AESV2';return(n,g,d)=>{const ok=md5(cat(k,new Uint8Array([n&255,n>>8&255,n>>16&255,g&255,g>>8&255]),aes?lb('sAlT'):new Uint8Array(0))).subarray(0,Math.min(len+5,16));return aes?aesDec(ok,d):rc4(ok,d)}}
+const GLY={space:' ',hyphen:'-',minus:'−',endash:'–',emdash:'—',period:'.',comma:',',colon:':',semicolon:';',slash:'/',plus:'+',parenleft:'(',parenright:')',ampersand:'&',at:'@',percent:'%',quotesingle:"'",zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',nbspace:' ',uni00A0:' '};
+const MARK={acute:'\u0301',caron:'\u030C',ring:'\u030A',dieresis:'\u0308',circumflex:'\u0302',grave:'\u0300'};
+const glyph=g=>{if(GLY[g])return GLY[g];let m=g.match(/^uni([0-9A-F]{4})/i)||g.match(/^u([0-9A-F]{4,6})$/i);if(m)return String.fromCodePoint(parseInt(m[1],16));
+ m=g.match(/^([A-Za-z])(acute|caron|ring|dieresis|circumflex|grave)$/);if(m)return(m[1]+MARK[m[2]]).normalize('NFC');return /^[A-Za-z]$/.test(g)?g:''};
+let W1252=null;const u16=h=>{let s='';for(let i=0;i+3<h.length;i+=4)s+=String.fromCharCode(parseInt(h.slice(i,i+4),16));return s};
+async function readPdf(buf){const U=new Uint8Array(buf),S=latin(U),O={};if(S.slice(0,1024).indexOf('%PDF')<0)throw'format';
+ if(!window.DecompressionStream)throw'pdfold';
+ const re=/(\d+)\s+(\d+)\s+obj\b/g;let m;
+ while(m=re.exec(S)){try{const n=+m[1],g=+m[2];let[v,i]=pv(S,re.lastIndex);while(PWS.includes(S[i]))i++;let raw=null;
+  if(S.startsWith('stream',i)){let a=i+6;if(S[a]==='\r')a++;if(S[a]==='\n')a++;let e=typeof v.Length==='number'?a+v.Length:-1;
+   if(e<0||!/^\s*endstream/.test(S.slice(e,e+30))){e=S.indexOf('endstream',a);if(e<0)e=S.length;if(S[e-1]==='\n')e--;if(S[e-1]==='\r')e--}raw=U.subarray(a,e);re.lastIndex=e}
+  O[n]={n,g,v,raw}}catch(_){}}
+ const Rv=v=>v instanceof PR?(O[v.n]?O[v.n].v:null):v,tr={};
+ for(const t of S.matchAll(/trailer\s*<</g)){try{Object.assign(tr,pv(S,t.index+7)[0])}catch(_){}}
+ for(const o of Object.values(O))if(o.v&&o.v.Type==='XRef')for(const k of['Root','Encrypt','ID'])if(o.v[k]!==undefined)tr[k]=o.v[k];
+ let crypt=null;if(tr.Encrypt){const E=Rv(tr.Encrypt);const id=Rv(tr.ID);crypt=await pdfCrypt(E,id&&id[0]?id[0].s:'')}
+ const decCache=new Map();
+ async function dec(o){if(!o||!o.raw)return null;if(decCache.has(o))return decCache.get(o);let d=o.raw;
+  if(crypt&&o.v.Type!=='XRef')d=await crypt(o.n,o.g,d);
+  let F=Rv(o.v.Filter);F=F?Array.isArray(F)?F:[F]:[];
+  for(const f of F){if(f==='FlateDecode'||f==='Fl')d=await inflate(d);else if(f==='ASCIIHexDecode'||f==='AHx')d=lb(pv('<'+latin(d),0)[0].s);else{d=null;break}}
+  decCache.set(o,d);return d}
+ for(const o of Object.values(O))if(o.v&&o.v.Type==='ObjStm'){try{const d=await dec(o);if(!d)continue;const T=latin(d),F=o.v.First|0,H=T.slice(0,F).trim().split(/\s+/).map(Number);
+  for(let k=0;k+1<H.length;k+=2){const num=H[k];if(O[num])continue;O[num]={n:num,g:0,v:pv(T,F+H[k+1])[0],raw:null}}}catch(_){}}
+ // stránky v pořadí
+ const pages=[],seen=new Set();
+ (function walk(nd,res,dp){const v=Rv(nd);if(!v||dp>30||seen.has(v))return;seen.add(v);const r=v.Resources!==undefined?v.Resources:res;
+  if(Array.isArray(Rv(v.Kids)))for(const k of Rv(v.Kids))walk(k,r,dp+1);else if(v.Contents!==undefined)pages.push({v,res:Rv(r)})})(Rv(tr.Root)&&Rv(tr.Root).Pages,null,0);
+ if(!pages.length)for(const o of Object.values(O).sort((a,b)=>a.n-b.n))if(o.v&&o.v.Type==='Page')pages.push({v:o.v,res:Rv(o.v.Resources)});
+ const fontCache=new Map();
+ async function getFont(ref){const f=Rv(ref);if(!f)return null;if(fontCache.has(f))return fontCache.get(f);
+  const F={two:f.Subtype==='Type0',map:new Map(),w:new Map(),dw:f.Subtype==='Type0'?1000:500};
+  if(F.two){const D=Rv((Rv(f.DescendantFonts)||[])[0])||{};if(typeof D.DW==='number')F.dw=D.DW;const W=Rv(D.W)||[];
+   for(let i=0;i<W.length;){const c=Rv(W[i]),x=Rv(W[i+1]);if(Array.isArray(x)){x.forEach((w,j)=>F.w.set(c+j,Rv(w)));i+=2}else{const w=Rv(W[i+2]);for(let q=c;q<=x&&q-c<65536;q++)F.w.set(q,w);i+=3}}}
+  else{const fc=f.FirstChar|0,W=Rv(f.Widths)||[];W.forEach((w,j)=>F.w.set(fc+j,Rv(w)));
+   if(!W1252)W1252=new TextDecoder('windows-1252').decode(Uint8Array.from({length:256},(_,i)=>i));for(let i=32;i<256;i++)F.map.set(i,W1252[i]);
+   const en=Rv(f.Encoding);if(en&&Array.isArray(Rv(en.Differences))){let c=0;for(const x of Rv(en.Differences)){if(typeof x==='number')c=x;else{const g=glyph(String(x));if(g)F.map.set(c,g);c++}}}}
+  const tu=f.ToUnicode instanceof PR&&O[f.ToUnicode.n];if(tu){const d=await dec(tu);if(d){const T=latin(d);const cs=T.match(/begincodespacerange\s*<([0-9a-f]+)>/i);if(cs)F.two=cs[1].length>2;
+   for(const b of T.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const x of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]*)>/gi))F.map.set(parseInt(x[1],16),u16(x[2]));
+   for(const b of T.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))for(const x of b[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(<[0-9a-f]*>|\[[^\]]*\])/gi)){const lo=parseInt(x[1],16),hi=parseInt(x[2],16);if(hi-lo>65536)continue;
+    if(x[3][0]==='['){const L=[...x[3].matchAll(/<([0-9a-f]*)>/gi)];for(let c=lo;c<=hi&&c-lo<L.length;c++)F.map.set(c,u16(L[c-lo][1]))}
+    else{const h=x[3].slice(1,-1),base=u16(h);for(let c=lo;c<=hi;c++)F.map.set(c,base.slice(0,-1)+String.fromCharCode(base.charCodeAt(base.length-1)+(c-lo)))}}}}
+  fontCache.set(f,F);return F}
+ const mul=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3],A[4]*B[0]+A[5]*B[2]+B[4],A[4]*B[1]+A[5]*B[3]+B[5]],ID=[1,0,0,1,0,0];
+ async function run(T,res,ctm,items,dp){let tm=ID,tlm=ID,fs=1,font=null,TL=0,Tc=0,Tw=0,Th=1,ops=[],i=0;const st=[],FO=Rv(res&&res.Font)||{},XO=Rv(res&&res.XObject)||{};
+  const show=s=>{if(!font)return;let t='',adv=0,sp=0,nc=0;const step=font.two?2:1;
+   for(let k=0;k+step-1<s.length;k+=step){const c=step===2?(s.charCodeAt(k)<<8)|s.charCodeAt(k+1):s.charCodeAt(k);t+=font.map.has(c)?font.map.get(c):(font.two?'':String.fromCharCode(c));const w=font.w.get(c);adv+=(typeof w==='number'?w:font.dw)/1000;nc++;if(step===1&&c===32)sp++}
+   const M=mul(tm,ctm),wd=(adv*fs+Tc*nc+Tw*sp)*Th;if(t.trim())items.push({x:M[4],y:M[5],t,w:wd*Math.hypot(M[0],M[1]),sz:Math.abs(fs)*Math.hypot(M[2],M[3])||1});tm=mul([1,0,0,1,wd,0],tm)};
+  for(;;){const[v,j]=pv(T,i);i=j;if(v===PEND)break;if(!(v instanceof PO)){ops.push(v);continue}const o=v.op,a=ops;ops=[];
+   switch(o){case'q':st.push(ctm);break;case'Q':if(st.length)ctm=st.pop();break;case'cm':if(a.length>=6)ctm=mul(a.slice(-6),ctm);break;
+    case'BT':tm=tlm=ID;break;case'Tf':font=await getFont(FO[a[0]]);fs=+a[1]||1;break;case'TL':TL=+a[0]||0;break;case'Tc':Tc=+a[0]||0;break;case'Tw':Tw=+a[0]||0;break;case'Tz':Th=(+a[0]||100)/100;break;
+    case'TD':TL=-(+a[1]||0);case'Td':tlm=mul([1,0,0,1,+a[0]||0,+a[1]||0],tlm);tm=tlm;break;case'Tm':if(a.length>=6)tm=tlm=a.slice(-6);break;
+    case'T*':tlm=mul([1,0,0,1,0,-TL],tlm);tm=tlm;break;case'Tj':if(a[0]instanceof PS)show(a[0].s);break;
+    case"'":tlm=mul([1,0,0,1,0,-TL],tlm);tm=tlm;if(a[0]instanceof PS)show(a[0].s);break;case'"':Tw=+a[0]||0;Tc=+a[1]||0;tlm=mul([1,0,0,1,0,-TL],tlm);tm=tlm;if(a[2]instanceof PS)show(a[2].s);break;
+    case'TJ':for(const x of a[0]||[]){if(x instanceof PS)show(x.s);else if(typeof x==='number')tm=mul([1,0,0,1,-x/1000*fs*Th,0],tm)}break;
+    case'BI':{const e=T.indexOf('EI',T.indexOf('ID',i));i=e<0?T.length:e+2;break}
+    case'Do':{const r=XO[a[0]],xo=r instanceof PR&&O[r.n];if(xo&&xo.v.Subtype==='Form'&&dp<6){const d=await dec(xo);if(d)await run(latin(d),Rv(xo.v.Resources)||res,mul(Rv(xo.v.Matrix)||ID,ctm),items,dp+1)}break}}}}
+ const lines=[];
+ for(const pg of pages.slice(0,80)){let C=pg.v.Contents;C=Array.isArray(Rv(C))?Rv(C):[C];let T='';
+  for(const c of C){const o=c instanceof PR&&O[c.n];const d=o&&await dec(o);if(d)T+=latin(d)+'\n'}
+  const it=[];try{await run(T,pg.res,ID,it,0)}catch(_){}
+  it.sort((a,b)=>b.y-a.y||a.x-b.x);const L=[];for(const x of it){const l=L[L.length-1];if(l&&Math.abs(l.y-x.y)<=Math.max(1.5,x.sz*.4))l.a.push(x);else L.push({y:x.y,a:[x]})}
+  for(const l of L){l.a.sort((a,b)=>a.x-b.x);let s='',end=null;for(const x of l.a){const gap=end===null?0:x.x-end;if(s)s+=gap>x.sz*1.2?' · ':gap>x.sz*.15&&!/\s$/.test(s)&&!/^\s/.test(x.t)?' ':'';s+=x.t;end=Math.max(end===null?-1e9:end,x.x+x.w)}
+   s=s.replace(/\s+/g,' ').trim();if(s)lines.push(s)}}
+ if(!lines.length)throw'pdfimg';return pdfRows(lines)}
+// z řádků PDF poskládá platby: řádek s datem začíná platbu, další řádky bez data k ní patří
+const PDATE=/(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d{2}|\d{2})(?!\d)|(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)|(?<![\d\/])(\d{1,2})\/(\d{1,2})\/(20\d{2})(?!\d)/g;
+const PAMT=/(^|[^\d,.\/:\p{L}])([-−–+]?)\s?((?:\d{1,3}(?:[ \u00a0.]\d{3})+|\d+)[,.]\d{2})(?!\d)(\s?(?:CZK|Kč|EUR|USD|GBP|€|\$))?/gu;
+const PBAR=/(pocatecni|konecny|konecna|zustatek|celkem|obrat|souhrn|strana \d|page \d|vytvoreno|vypis (z uctu|c\b|za)|za obdobi|prehled pohybu)/;
+const PTYP=/(?<![\p{L}\d])(platba kartou|karetn[ií] transakce|n[aá]kup|odchoz[ií]( [uú]hrada| platba| p[rř]evod)?|p[rř][ií]choz[ií]( [uú]hrada| platba| p[rř]evod)?|bezhotovostn[ií] (platba|p[rř][ií]jem)|trval[yý] p[rř][ií]kaz|okam[zž]it[aá]( platba| [uú]hrada)?|[uú]hrada|zpr[aá]va pro p[rř][ií]jemce|pozn[aá]mka|v[yý]b[eě]r z bankomatu|v[yý]b[eě]r hotovosti|VS|KS|SS|CZK|Kč|EUR)(?![\p{L}])[:.]?/giu;
+function pdfRows(lines){const B=[];let cur=null;
+ for(const L of lines){let d=null;const rest=L.replace(PDATE,(m,a,b,c,y2,m2,d2,a3,b3,c3,off)=>{if(!d&&!/\p{L}{2}/u.test(L.slice(0,off))){const y=c||y2||c3,mo=b||m2||b3,da=a||d2||a3;const Y=y.length===2?'20'+y:y;if(+mo>=1&&+mo<=12&&+da>=1&&+da<=31)d=`${Y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`}return' '});
+  if(PBAR.test(nrm(L))){cur=null;continue}
+  if(d){cur={d,t:[rest]};B.push(cur)}else if(cur&&cur.t.length<6)cur.t.push(rest)}
+ const P=[];for(const b of B){const text=b.t.join(' · ').replace(/\s+/g,' ');let best=null;
+  for(const m of text.matchAll(PAMT)){const pre=nrm(text.slice(Math.max(0,m.index-14),m.index+m[1].length)),cu=(m[4]||'').trim();
+   const sc=(m[2]?2:0)+(/czk|kč/i.test(cu)?1:0)-(/kurz|castka|zustatek|limit/.test(pre)?4:0)-(cu&&!/czk|kč/i.test(cu)?5:0);if(!best||sc>best.sc)best={sc,sg:m[2],v:m[3]}}
+  if(best&&best.sc>-3){const v=pAmt(best.v);if(isFinite(v)&&v)P.push({b,text,sg:best.sg,v:Math.abs(v)})}}
+ const minus=P.some(p=>/[-−–]/.test(p.sg)),out=[],seen={};
+ for(const p of P){const t=nrm(p.text);const a=/[-−–]/.test(p.sg)?-p.v:p.sg==='+'?p.v:minus?p.v:/(prichozi|pripsan|kredit|vklad|prijem|mzda|vyplata)/.test(t)?p.v:-p.v;
+  const card=p.text.match(/(?:n[aá]kup|platba kartou|karetn[ií] transakce|purchase)[^:]*:\s*([^,;·]+)/i);
+  const body=p.text.replace(PAMT,'$1 ').replace(/\b\d+-?\d*\/\d{4}\b/g,' ').replace(/\bCZ\d{2}[\d ]{10,}/gi,' ').replace(PTYP,' ');
+  const n=card?card[1].replace(PTYP,' ').trim():(body.split('·').map(s=>s.replace(/\s+/g,' ').trim()).find(s=>/\p{L}{2}/u.test(s))||'');
+  pushTx(out,seen,p.b.d,a,n,p.text,null,`pdf|${p.b.d}|${Math.round(a*100)}`)}
  if(!out.length)throw'empty';return out}
 
 // jen nevratný otisk pro poznání už nahraných plateb (neobsahuje text z výpisu)
@@ -828,7 +961,7 @@ const fnv=s=>{let a=0x811c9dc5,b=0x01000193;for(const ch of s){const c=ch.codePo
 // z názvu protistrany zůstane jen název obchodu; čísla, e-maily, adresy a jména soukromých osob se zahodí
 const COMP=/\b(s\.? ?r\.? ?o|a\.? ?s|spol|k\.? ?s|z\.? ?s|o\.? ?p\.? ?s|gmbh|ltd|inc|llc|group|bank\w*|druzstv\w*|svj|obec|mest\w*|urad|skol\w*|nadac\w*|pojist\w*|energ\w*|prodej|e?shop|market|potravin\w*|restaura\w*|lekarn\w*|cz|com|eu)\b/;
 function cleanName(s,a){s=String(s||'').split(/[,;·]/)[0].replace(/\S+@\S+/g,' ').replace(/https?:\/\/\S+/gi,' ').replace(/\bCZ\d{2}[\d ]{10,}/gi,' ').replace(/\+?\d[\d \/-]{3,}\d/g,' ').replace(/\d{3,}/g,' ')
- .replace(/\b(d[eě]kuje za n[aá]kup|dne\b.*|[cč][aá]stka\b.*)$/i,' ').replace(/[*#_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-/:]+|[\s.\-/:]+$/g,'');
+ .replace(/\b(d[eě]kuj\S*\b.*|dne\b.*|[cč][aá]stka\b.*)$/i,' ').replace(/[*#_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-/:]+|[\s.\-/:]+$/g,'');
  const w=s.split(' '),t=' '+nrm(s)+' ';
  if(w.length>=2&&w.length<=3&&w.every(x=>/^[A-Za-zÀ-ž][A-Za-zÀ-ž'\-]+\.?$/.test(x))&&!COMP.test(t)&&!BR.some(([c,re])=>re.test(t)))s='';
  return titleCase(s).replace(/\.(Com|Cz|Eu|Net|Org)\b/g,m=>m.toLowerCase()).slice(0,40)||(a>0?'Příchozí platba':'Odchozí platba')}
@@ -886,9 +1019,9 @@ function catBody(c,x,a){const big=x.l.reduce((m,t)=>Math.abs(t.a)>Math.abs(m.a)?
 const bkHTML=()=>`<section class="kw wrap" id="bw" aria-label="Bankovnictví"></section>`;
 function bImport(empty){const L=bk&&bk.tx.length?bk.tx[bk.tx.length-1].d:'',now=today(),eom=new Date(+now.slice(0,4),+now.slice(5,7),0).getDate();
  const cal=`<a class="acal" target="_blank" rel="noopener" href="/api/ics?t=${encodeURIComponent('Nahrát výpis z banky do aplikace')}&amp;d=${now.slice(0,8)}${eom}&amp;r=m&amp;h=18">${CAL}Připomínat na konci měsíce</a>`;
- return `<div class="kc bimp">${empty?`<h2 class="kt">Nahrajte výpis z banky</h2><ol class="bsteps"><li>V internetovém bankovnictví otevřete <b>historii plateb</b>.</li><li>Zvolte <b>Export</b> ve formátu <b>CSV</b>.</li><li>Tady klepněte na tlačítko a vyberte soubor.</li></ol><label class="kbtn" for="bfile">Vybrat výpis (CSV)</label>`
+ return `<div class="kc bimp">${empty?`<h2 class="kt">Nahrajte výpis z banky</h2><ol class="bsteps"><li>V internetovém bankovnictví otevřete <b>historii plateb</b>.</li><li>Stáhněte výpis jako <b>PDF</b> nebo <b>CSV</b>.</li><li>Tady klepněte na tlačítko a vyberte soubor.</li></ol><label class="kbtn" for="bfile">Vybrat výpis</label>`
  :`<div class="krow"><div><div class="kl">Výpisy z banky</div><div class="kmeta" style="margin-top:2px">Do ${esc(dd(L))} · ${esc(num(bk.tx.length,0))} plateb</div></div><label class="kbtn sec" for="bfile">Nahrát výpis</label></div>`}
- <input type="file" id="bfile" accept=".csv,text/csv,text/plain,application/vnd.ms-excel" class="vh">${bkMsg?`<div class="kmsg${bkMsg.err?' err':''}" role="status">${esc(bkMsg.t)}</div>`:''}${cal}
+ <input type="file" id="bfile" accept=".pdf,application/pdf,.csv,text/csv,text/plain,application/vnd.ms-excel" class="vh">${bkMsg?`<div class="kmsg${bkMsg.err?' err':''}" role="status">${esc(bkMsg.t)}</div>`:''}${cal}
  ${empty?'<p class="kmeta bsafe">Výpis zůstane jen v tomto telefonu, zašifrovaný vaším PINem.</p>':''}</div>`}
 function renderBank(){const W=document.getElementById('bw');if(!W)return;
  if(!window.crypto||!crypto.subtle){W.innerHTML='<div class="kc"><div class="nmsg">Tenhle prohlížeč neumí data zašifrovat, proto bankovnictví nejde zapnout.</div></div>';return}
@@ -912,11 +1045,16 @@ function renderBank(){const W=document.getElementById('bw');if(!W)return;
  const rec=recurring(M,keys.slice(0,si+1)),recP=rec.length?bPanel('rec',bsym('predpl','repeat','#8b5cd6'),'Pravidelné platby',`${rec.length} ${zn(rec.length,'platba','platby','plateb')} měsíčně`,esc(czk(rec.reduce((s,r)=>s+r.a,0))),`<ul class="hl agl">${rec.map(r=>`<li class="brec"><span class="bdot" style="background:${BC[r.k][1]}"></span><span class="hm"><b>${esc(r.n)}</b><small>${esc(BC[r.k][0])}</small></span><span class="hv">${esc(czk(r.a))}</span></li>`).join('')}</ul>`):'';
  W.innerHTML=tipsH+mon+donutSVG(S)+cats+incP+extra+recP+bImport(false)}
 async function bkImportFile(f){bkMsg=null;if(!f)return;
- if(f.size>8e6){bkMsg={err:true,t:'Soubor je moc velký. Vyberte prosím výpis ve formátu CSV.'};return renderBank()}
- const buf=await f.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('windows-1250').decode(buf)}
- let rows;try{rows=readBank(text)}catch(e){bkMsg={err:true,t:e==='format'?'Tenhle soubor neumím přečíst. Stáhněte prosím výpis jako CSV, případně pošlete Claudovi první řádek souboru.':'Ve výpisu jsem nenašel žádné platby.'};return renderBank()}
+ if(f.size>25e6){bkMsg={err:true,t:'Soubor je moc velký. Zkuste prosím výpis za kratší období.'};return renderBank()}
+ const buf=await f.arrayBuffer(),isPdf=latin(new Uint8Array(buf,0,Math.min(1024,buf.byteLength))).includes('%PDF');let rows;
+ if(isPdf){bkMsg={t:'Čtu PDF…'};renderBank();try{rows=await readPdf(buf)}catch(e){
+  bkMsg={err:true,t:e==='pdfpw'?'Tohle PDF je zamčené heslem. Stáhněte prosím výpis bez hesla, nebo jako CSV.':e==='pdfimg'?'V tomhle PDF není text (je to jen obrázek). Stáhněte prosím výpis přímo z bankovnictví.':e==='pdfold'?'Na čtení PDF je potřeba novější iOS. Zkuste prosím výpis jako CSV.':'V tomhle PDF jsem platby nenašel. Zkuste prosím výpis jako CSV.'};return renderBank()}}
+ else{let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('windows-1250').decode(buf)}
+ try{rows=readBank(text)}catch(e){bkMsg={err:true,t:e==='format'?'Tenhle soubor neumím přečíst. Zkuste prosím výpis jako PDF nebo CSV.':'Ve výpisu jsem nenašel žádné platby.'};return renderBank()}}
  await bkLoad();if(bkBad){bk={tx:[],rules:{}};bkBad=false}
- const known=new Set(bk.tx.map(t=>t.i)),add=rows.filter(t=>!known.has(t.i)&&known.add(t.i)),prevTx=bk.tx;
+ // stejná platba z PDF i z CSV má jiný otisk, proto se navíc porovná počet plateb se stejným dnem a částkou
+ const known=new Set(bk.tx.map(t=>t.i)),have={},used={};for(const t of bk.tx){const k=t.d+'|'+t.a;have[k]=(have[k]||0)+1}
+ const add=rows.filter(t=>{const k=t.d+'|'+t.a;used[k]=(used[k]||0)+1;return!known.has(t.i)&&used[k]>(have[k]||0)&&known.add(t.i)}),prevTx=bk.tx;
  bk.tx=bk.tx.concat(add).sort((a,b)=>a.d.localeCompare(b.d));
  if(!await bkSave()){bk.tx=prevTx;bkMsg={err:true,t:'Výpis se nepodařilo uložit, v telefonu došlo místo.'};return renderBank()}
  const ds=rows.map(r=>r.d).sort();bkMsg={t:add.length?`Hotovo: ${num(add.length,0)} ${zn(add.length,'nová platba','nové platby','nových plateb')} (${dd(ds[0])} – ${dd(ds[ds.length-1])}).`:'Nic nového, všechny platby už aplikace zná.'};
