@@ -20,6 +20,7 @@ module.exports = (req, res) => {
   const q = req.query || {};
   const t = clean(q.t, 120), n = clean(q.n, 300), d = String(q.d || '');
   const a = Math.max(0, Math.min(60, parseInt(q.a, 10) || 0));
+  const hr = Math.max(0, Math.min(23, isNaN(parseInt(q.h, 10)) ? 9 : parseInt(q.h, 10)));
   const day = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T00:00:00Z') : null;
   if (!t || !day || isNaN(day)) {
     res.setHeader('Cache-Control', 'no-store');
@@ -34,8 +35,10 @@ module.exports = (req, res) => {
     'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + ymd(day), 'DTEND;VALUE=DATE:' + ymd(next),
     'SUMMARY:' + esc(t), ...(n ? ['DESCRIPTION:' + esc(n)] : []), 'TRANSP:TRANSPARENT',
-    // připomínka v 9:00 daný počet dní předem a v 9:00 v ten den
-    ...(a ? alarm(`-P${a - 1}DT15H`) : []), ...alarm('PT9H'),
+    // r=m: opakuje se každý měsíc v poslední den
+    ...(q.r === 'm' ? ['RRULE:FREQ=MONTHLY;BYMONTHDAY=-1'] : []),
+    // připomínka v danou hodinu (výchozí 9:00) daný počet dní předem a v ten den
+    ...(a ? alarm(`-P${a - 1}DT${24 - hr}H`) : []), ...alarm(`PT${hr}H`),
     'END:VEVENT', 'END:VCALENDAR',
   ];
   res.setHeader('Content-Type', 'text/calendar; charset=utf-8');

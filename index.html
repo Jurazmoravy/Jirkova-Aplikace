@@ -261,6 +261,59 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .aunl{display:flex;gap:8px;margin-top:12px}
 .aunl .in{flex:1;text-transform:uppercase;letter-spacing:.08em;font-weight:600;background:#fff}
 .aunl .kbtn{border:0;font:inherit;font-weight:700;flex:none}
+.btips{background:linear-gradient(155deg,rgba(255,255,255,.85),rgba(242,235,255,.92))}
+.bth{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bti{flex:none;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#a98ae8,#7b4fd0);display:grid;place-items:center;box-shadow:0 4px 12px rgba(124,77,201,.25)}
+.bti svg,.btp svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bth h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.bth small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.btp{display:flex;align-items:center;gap:12px;padding:11px 0 0;margin-top:11px;border-top:1px solid rgba(42,33,28,.07)}
+.btp i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.btp i svg{width:18px;height:18px}
+.btp span{display:flex;flex-direction:column;min-width:0}
+.btp b{font-size:15px;line-height:1.3}
+.btp small{font-size:13px;color:var(--mut);line-height:1.35}
+.tnew{cursor:pointer}.tnew b{color:#6a3fbf}
+.bnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bnav b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.bnav .chev{border:0;cursor:pointer;width:38px;height:38px;padding:0}
+.bnav .chev:disabled{opacity:.3;cursor:default}
+.bnav .chev:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.b3>div{background:rgba(255,255,255,.72);border:1px solid rgba(42,33,28,.06);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;min-width:0}
+.b3 span{font-size:12px;color:var(--mut)}
+.b3 b{font-size:clamp(13px,3.9vw,16px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.b3 small{font-size:11.5px;font-weight:700}
+.bch svg{display:block;width:100%;height:auto}
+.bch text{font-size:10.5px;fill:var(--mut)}
+.bg[data-bm]{cursor:pointer}.bh{fill:transparent}.bg.on .bh{fill:rgba(226,96,63,.09)}.bg.on text{fill:var(--ink);font-weight:700}
+.bkl{justify-content:center;margin-top:8px}
+.bkl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.bdon{display:flex;align-items:center;gap:16px}
+.dn2{flex:none;width:128px;height:128px}
+.dl{font-size:11px;fill:var(--mut)}.dv{font-size:14px;font-weight:800;fill:var(--ink)}
+.dleg{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:8px;min-width:0}
+.dleg li{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.dleg li[data-bgo]{cursor:pointer}
+.dleg i{width:9px;height:9px;border-radius:50%;flex:none}
+.dleg span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.dleg b{font-variant-numeric:tabular-nums;font-size:13.5px}
+#bw .ar .hm b,#bw .ar .hm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bw .hv.up{color:#3c7a37}
+.brec{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(42,33,28,.07)}
+.brec:last-child{border-bottom:0}
+.bdot{width:10px;height:10px;border-radius:50%;flex:none}
+.bsteps{margin:0 0 16px;padding-left:20px;line-height:1.65;font-size:15px}
+.bimp .acal{margin-top:12px}
+.bsafe{text-align:center}
+.bsh{display:flex;justify-content:space-between;align-items:baseline;font-size:16px!important}
+.bsh b{color:var(--ink)}
+.bdesc{font-size:13.5px!important;background:var(--bg);border-radius:12px;padding:10px 12px;word-break:break-word}
+.bcats{display:flex;flex-wrap:wrap;gap:8px}
+.bcc{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.bcc i{width:10px;height:10px;border-radius:50%}
+.bcc[aria-checked=true]{border-color:var(--acc);background:rgba(226,96,63,.1);font-weight:700}
+@media(max-width:360px){#bw .cpan .nh{padding:6px 6px 6px 10px}#bw .cpan .ntog{gap:9px}#bw .cpan .sym{width:36px;height:36px}#bw .cpan .sym svg{width:19px;height:19px}#bw .cpan .chev{width:28px;height:28px}#bw .cpan .an1{font-size:14px}.bdon{gap:10px}.dn2{width:108px;height:108px}}
 @media(prefers-reduced-motion:reduce){.chev svg,.nbody,.news.closed .nbody{transition:none}.news.full{animation:none}}
 .foot{padding:28px 20px 0;text-align:center;color:var(--mut);font-size:14px}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
@@ -365,14 +418,14 @@ async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){ent
  busy=true;const e=entry;entry='';
  try{
   if(mode==='set'){first=e;mode='confirm';msg='';lockView()}
-  else if(mode==='confirm'){if(e===first){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));pinRec={s:salt,h:await hashPin(e,salt)};LS.set(PK,pinRec);LS.del(WK);first='';const was=changing;changing=false;open();if(was)toast('PIN změněn')}else{first='';mode='set';msg='';lockView();dots(true);say('PINy se neshodovaly. Zadej nový PIN znovu.')}}
+  else if(mode==='confirm'){if(e===first){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));pinRec={s:salt,h:await hashPin(e,salt)};LS.set(PK,pinRec);LS.del(WK);first='';await bankOnPin(e,true);const was=changing;changing=false;open();if(was)toast('PIN změněn')}else{first='';mode='set';msg='';lockView();dots(true);say('PINy se neshodovaly. Zadej nový PIN znovu.')}}
   else if(mode==='code'){const r=await api({action:'verify',token:rtok,code:e});
    if(r.ok){setTok(null);mode='set';msg='Kód sedí. Nastav si nový PIN, data zůstala zachovaná.';lockView()}
    else{codeFails++;dots(true);if(r.error==='expired'||r.error==='bad'||codeFails>=5){setTok(null);mode='reset';codeFails=0;msg=r.error==='expired'?'Kód vypršel. Pošli si nový.':'Příliš mnoho špatných pokusů. Pošli si nový kód.';lockView()}else say(r.error==='network'?'Nepodařilo se spojit se serverem. Jsi připojený k internetu?':'Kód nesedí. Zkus to znovu.')}}
-  else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
+  else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);await bankOnPin(e,false);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
  }finally{busy=false}}
 function open(){unlocked=true;msg='';mode='enter';route()}
-function lock(){if(!pinRec)return;unlocked=false;mode='enter';entry='';msg='';closeSheet();route()}
+function lock(){if(!pinRec)return;unlocked=false;bankForget();mode='enter';entry='';msg='';closeSheet();route()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>60000)lock();else if(unlocked&&document.getElementById('nlist'))loadNews(false);else if(unlocked&&document.getElementById('kw'))loadKr(false)});
 
 /* ---------- Obrázky ---------- */
@@ -670,13 +723,221 @@ function auSheet(kind,id){const L=au[kind],x=id?L.find(e=>e.id===id):null;
   else{const k=pn(g('a-k'));if(!g('a-t'))return bad('Napište, o co jde.');if(!g('a-od'))return bad('Vyplňte, od kdy to platí.');if(g('a-do')&&g('a-do')<g('a-od'))return bad('Konec platnosti je dřív než začátek.');if(!(k>=0))return bad('Vyplňte cenu.');Object.assign(o,{t:g('a-t'),od:g('a-od'),do:g('a-do'),k,paid:el.querySelector('#a-paid').checked})}
   au[kind]=x?L.map(e=>e===x?o:e):L.concat(o);if(!saveAu())return bad('Nepodařilo se uložit, v telefonu došlo místo pro aplikaci.');auUi.o[kind]=true;LS.set('jiri-auto-ui',auUi);closeSheet();renderAuto();toast(x?'Uloženo':'Přidáno')})}
 
+/* ---------- Bankovnictví ---------- */
+// Výpis (CSV) se čte jen v telefonu. Uložená data jsou zašifrovaná klíčem odvozeným z PINu (AES-GCM), klíč existuje jen v paměti, dokud je aplikace odemčená.
+const BI={
+ cart:'<path d="M4 5h2l1.6 9.2a1.5 1.5 0 0 0 1.5 1.3h7.6a1.5 1.5 0 0 0 1.5-1.2L19.5 8H7"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/>',
+ fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 4-3.5 7.5H17"/>',
+ bus:'<rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M8.5 20.5l1.5-3M15.5 20.5l-1.5-3"/>',
+ home:'<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 9.8V19h11V9.8"/><path d="M10 19v-4.5h4V19"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>',
+ play:'<rect x="3.5" y="6" width="17" height="12.5" rx="2.5"/><path d="M10.5 9.8v5l4.2-2.5z"/>',
+ bag:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+ heart:'<path d="M12 19.5s-7-4.3-7-9.8A3.9 3.9 0 0 1 12 7.3a3.9 3.9 0 0 1 7 2.4c0 5.5-7 9.8-7 9.8z"/>',
+ star:'<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.3 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8z"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+ shield:'<path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/>',
+ cash:'<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/>',
+ fee:'<circle cx="12" cy="12" r="8.5"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".9"/><circle cx="14.7" cy="14.7" r=".9"/>',
+ grow:'<path d="M4 17l5.5-5.5 3.5 3.5L20 8"/><path d="M15 8h5v5"/>',
+ swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',
+ dots:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+ wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M15.5 13.5h1.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ repeat:'<path d="M17 3.5 20 6.5 17 9.5"/><path d="M4 12V10a3.5 3.5 0 0 1 3.5-3.5H20"/><path d="M7 20.5 4 17.5l3-3"/><path d="M20 12v2a3.5 3.5 0 0 1-3.5 3.5H4"/>',
+ bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+ warn:'<path d="M12 4 21 19.5H3z"/><path d="M12 10v4M12 17v.01"/>',
+ fuel:'<path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M4 20h12"/><path d="M7.5 8h5"/><path d="M15 9h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5L18 6"/>'};
+const BC={jidlo:['Potraviny','#7fa37a','cart'],rest:['Restaurace a rozvoz','#e2603f','fork'],auto:['Auto a benzín','#f0a04b','fuel'],doprava:['Doprava','#4f8fd6','bus'],
+ bydleni:['Bydlení a energie','#8a6b52','home'],telefon:['Telefon a internet','#3fa7a3','phone'],predpl:['Předplatné','#8b5cd6','play'],nakupy:['Nákupy a oblečení','#d65c8a','bag'],
+ zdravi:['Drogerie a zdraví','#4fb0d6','heart'],zabava:['Zábava a sport','#c7a43a','star'],sazky:['Sázky a loterie','#a8475b','dice'],pojist:['Pojištění','#6d7fcc','shield'],
+ hotov:['Hotovost','#8e97a6','cash'],poplat:['Poplatky','#c0392b','fee'],ostatni:['Ostatní','#b9a898','dots'],
+ invest:['Spoření a investice','#2f7d6b','grow'],prevod:['Převody mezi účty','#a99d91','swap'],vyplata:['Výplata','#3c7a37','wallet'],prijem:['Ostatní příjmy','#6aa865','plus']};
+const BEXP=['jidlo','rest','auto','doprava','bydleni','telefon','predpl','nakupy','zdravi','zabava','sazky','pojist','hotov','poplat','ostatni'],BINC=['vyplata','prijem'];
+const BR=[['poplat',/\b(poplat\w*|vedeni uctu|sankc\w*|urok z precerp\w*)/],['hotov',/\b(vyber z bankomatu|vyber hotovosti|bankomat\w*|atm|cash withdrawal)\b/],
+ ['sazky',/\b(tipsport|fortuna|sazka|chance|betano|synot|kajot|merkur|casino|kasino|loteri\w*)\b/],
+ ['invest',/\b(anycoin|coinbase|binance|xtb|trading ?212|portu|fondee|degiro|stavebni sporeni|penzijni|doplnkove penzijni|sporici ucet|na sporeni|investown|conseq|amundi|patria)\b/],
+ ['prevod',/\b(prevod mezi (vlastnimi )?ucty|vlastni ucet|mezi ucty|vlastni prevod|own account)\b/],
+ ['rest',/\b(wolt|foodora|bolt food|damejidlo|restaura\w*|bistro\w*|pizz\w*|kfc|mcdonald\w*|burger\w*|starbucks|costa coffee|kavarn\w*|cafe|kafe|coffee|sushi|kebab|hospod\w*|pivnic\w*|bageter\w*|ramen|gyros|bufet|jidelna|menza|subway|crosscafe)\b/],
+ ['jidlo',/\b(lidl|albert|kaufland|billa|tesco|penny|globus|makro|coop|jednota|hruska|zabka|rohlik|kosik|norma|potravin\w*|vecerk\w*|pekar\w*|reznic\w*|ovoce|zelenin\w*|tamda|flop|terno|bala)\b/],
+ ['auto',/\b(shell|omv|mol|benzina|orlen|eurooil|robin oil|tank ono|cerpaci\w*|parkov\w*|mycka|myci|pneu\w*|autoservis|edalnice|dalnicni|autodil\w*|stk)\b/],
+ ['doprava',/\b(ceske drahy|cd\.cz|regiojet|leo express|arriva|flixbus|idos|jizdenk\w*|dpp|dpmb|dpo|litack\w*|mhd|uber|liftago|bolt|taxi)\b/],
+ ['predpl',/\b(netflix|spotify|apple\.com|itunes|icloud|youtube|google (play|one|storage)|disney|hbo|voyo|skyshowtime|oneplay|prime video|amazon prime|audible|microsoft|xbox|playstation|chatgpt|openai|adobe|canva|patreon|twitch|deezer|tidal|duolingo|storytel)\b/],
+ ['telefon',/\b(o2|t-mobile|tmobile|vodafone|upc|cetin|kaktus|nordic telecom|internet)\b/],
+ ['bydleni',/\b(najem\w*|cez|e\.on|eon|pre|innogy|ppas|plyn\w*|elektrin\w*|vodovod\w*|vodarn\w*|svj|bytove druzstvo|inkaso|teplarn\w*|fond oprav)\b/],
+ ['pojist',/\b(pojist\w*|kooperativa|allianz|generali|uniqa|axa)\b/],
+ ['zdravi',/\b(lekarn\w*|dr\.? ?max|benu|pilulka|rossmann|dm|drogerie|teta|optik\w*|zubar\w*|stomatolog\w*|nemocnic\w*|poliklinik\w*|ordinac\w*)\b/],
+ ['zabava',/\b(cinema city|kino|ticketportal|ticketmaster|goout|steam|epic games|nintendo|fitness|posilovn\w*|gym|bazen|multisport|wellness|bowling|muzeum|divadl\w*|koncert\w*|festival|zoo)\b/],
+ ['nakupy',/\b(alza|mall|czc|datart|okay|electro world|amazon|aliexpress|temu|shein|zalando|notino|about ?you|vinted|ikea|decathlon|sportisimo|h&m|hm|zara|reserved|primark|pepco|action|tedi|kik|obi|hornbach|bauhaus|mountfield|knihy|luxor|kosmas|martinus|lego)\b/]];
+const BLOC=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];
+let bk=null,bkKey=null,bkBad=false,bkMsg=null,bkUi=LS.get('jiri-bank-ui')||{};if(!bkUi.o||typeof bkUi.o!=='object')bkUi={o:{}};
+const saveBkUi=()=>LS.set('jiri-bank-ui',{m:bkUi.m,o:bkUi.o});
+const b64=u=>{const a=new Uint8Array(u);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bkDerive(pin,salt){const s=crypto.subtle,k=await s.importKey('raw',new TextEncoder().encode('bank:'+pin),'PBKDF2',false,['deriveKey']);
+ return s.deriveKey({name:'PBKDF2',salt:unb64(salt),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bkDecrypt(blob,key){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.i)},key,unb64(blob.c))))}
+// volá se po správném PINu (fresh=false) a po nastavení nového PINu (fresh=true, data se přešifrují novým klíčem)
+async function bankOnPin(pin,fresh){try{if(!window.crypto||!crypto.subtle)return;let s=LS.get('jiri-bank-salt');
+ if(fresh){let data=bk;const blob=LS.get('jiri-bank');if(!data&&blob&&bkKey){try{data=await bkDecrypt(blob,bkKey)}catch(_){}}
+  s=b64(crypto.getRandomValues(new Uint8Array(16)));LS.set('jiri-bank-salt',s);bkKey=await bkDerive(pin,s);if(data){bk=data;bkBad=false;await bkSave()}else bk=null}
+ else{if(!s){s=b64(crypto.getRandomValues(new Uint8Array(16)));LS.set('jiri-bank-salt',s)}bkKey=await bkDerive(pin,s)}}catch(_){}}
+function bankForget(){bk=null;bkKey=null;bkBad=false;bkMsg=null}
+async function bkLoad(){if(bk||bkBad)return;const blob=LS.get('jiri-bank');if(!blob){bk={tx:[],rules:{}};return}if(!bkKey){bkBad=true;return}
+ try{bk=await bkDecrypt(blob,bkKey);if(!Array.isArray(bk.tx))bk.tx=[];if(!bk.rules||typeof bk.rules!=='object')bk.rules={}}catch(_){bkBad=true}}
+async function bkSave(){if(!bkKey)return false;const iv=crypto.getRandomValues(new Uint8Array(12));
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},bkKey,new TextEncoder().encode(JSON.stringify({tx:bk.tx.map(({k,...t})=>t),rules:bk.rules})));return LS.set('jiri-bank',{v:1,i:b64(iv),c:b64(c)})}
+
+// ---- čtení výpisu ----
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const nhd=s=>nrm(s).replace(/^[\s#"']+|[\s"']+$/g,'').replace(/\s+/g,' ');
+function pAmt(s){s=String(s||'').replace(/[\s  ]/g,'').replace(/[−–]/g,'-').replace(/czk|kč|kc|eur|€/gi,'');if(!s)return NaN;let neg=false;
+ if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}if(/-$/.test(s)){neg=true;s=s.slice(0,-1)}
+ const c=s.lastIndexOf(','),p=s.lastIndexOf('.');if(c>-1&&p>-1)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(c>-1)s=s.replace(/,/g,(m,i)=>i===c?'.':'');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+ const v=parseFloat(s);return isFinite(v)?(neg?-v:v):NaN}
+function pDate(s){s=String(s||'').trim();const iso=(y,m,d)=>{y=+y;m=+m;d=+d;if(y<100)y+=2000;return y>1990&&m>=1&&m<=12&&d>=1&&d<=31?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:''};
+ let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return iso(m[1],m[2],m[3]);m=s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{2,4})/)||s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);return m?iso(m[3],m[2],m[1]):''}
+function bkCols(H){const pick=(tests,ex)=>{let b=-1,bs=0;H.forEach((h,i)=>{if(ex&&ex.test(h))return;for(const[re,s]of tests)if(re.test(h)&&s>bs){bs=s;b=i}});return b};
+ const C={d:pick([[/datum (provedeni|transakce|uskutecneni)|transaction date|value date/,3],[/datum zauctovani|booking date|zauctovano|datum zapisu/,2],[/datum|^date$/,1]],/valuta|narozeni|splatnosti uveru/),
+  a:pick([[/^(zauctovana castka|castka v mene uctu|castka transakce|castka|objem|amount|suma|castka \(czk\))$/,3],[/castka|objem|amount/,1]],/zustatek|poplatek|puvodni|originaln|kurz|balance|fee|original|pripsan|odepsan/),
+  cr:pick([[/pripsan|^prijem|kredit|credit|prichozi castka|^ma dati/,2]],/zustatek|balance|karta|kart/),db:pick([[/odepsan|^vydaj|debet|debit|odchozi castka|^dal$/,2]],/zustatek|balance|karta|kart/),
+  cur:pick([[/^(mena uctu|mena|currency)$/,2],[/mena/,1]],/puvodni|originaln|original/),
+  n:pick([[/nazev obchodnika|^obchodnik|merchant/,4],[/nazev protiuctu|nazev protistrany|^protistrana|platce\/prijemce|prijemce\/platce|partner name|counterparty|nazev prijemce|nazev platce|jmeno protistrany/,3],[/^(nazev|jmeno|name|prijemce|platce)$/,2]],/nazev (uctu|banky)|cislo|kod|iban|mesto|adresa|bic/),
+  n2:-1,dir:pick([[/^smer|direction|debit\/credit|^typ pohybu$/,2]]),id:pick([[/id pohybu|id transakce|identifikace transakce|referencni cislo|transaction id|^id$|cislo transakce/,2]],/pokynu|protiuct/)};
+{const nt=[[/nazev protiuctu|nazev protistrany|^protistrana|platce\/prijemce|prijemce\/platce|partner name|counterparty|nazev prijemce|nazev platce|jmeno protistrany/,3],[/^(nazev|jmeno|name|prijemce|platce)$/,2]];C.n2=pick(nt.map(([r,s])=>[r,s]),/nazev (uctu|banky)|cislo|kod|iban|mesto|adresa|bic/);if(C.n2===C.n)C.n2=-1}
+ const used=new Set(Object.values(C).filter(i=>i>=0));
+ C.m=H.map((h,i)=>i).filter(i=>!used.has(i)&&/zprava|popis|poznamka|detail|ucel|oznaceni operace|upresneni|komentar|^typ|informace|^reference|mesto|misto|description|note|message/.test(H[i])&&!/symbol|^ks$|^vs$|^ss$|cislo|iban|bic|kod banky|^id |zustatek/.test(H[i]));
+ C.ok=C.d>=0&&(C.a>=0||C.cr>=0||C.db>=0);C.score=(C.d>=0)+(C.a>=0||C.cr>=0)+(C.n>=0)+C.m.length*.5+(C.cur>=0)*.5;return C}
+const titleCase=s=>{const L=s.replace(/[^A-Za-zÀ-ž]/g,''),lo=L.replace(/[^a-zà-ž]/g,'');return L.length>3&&lo.length<L.length*.3?s.toLowerCase().replace(/(^|[\s.\-/(])(\S)/g,(m,a,b)=>a+b.toUpperCase()):s};
+function readBank(text){text=String(text).replace(/^﻿/,'');const lines=text.split(/\r?\n/);let best=null;
+ for(let li=0;li<Math.min(lines.length,60);li++)for(const d of [';',',','\t']){if(lines[li].split(d).length<3)continue;const H=(parseCSV(lines[li],d)[0]||[]).map(nhd);const C=bkCols(H);if(C.ok&&(!best||C.score>best.C.score))best={li,d,C}}
+ if(!best)throw'format';const{C,d}=best,R=parseCSV(lines.slice(best.li+1).join('\n'),d),seen={},out=[];
+ for(const r of R){if(r.length<2)continue;const dd=pDate(r[C.d]);if(!dd)continue;
+  let a=C.a>=0?pAmt(r[C.a]):(C.cr>=0&&isFinite(pAmt(r[C.cr]))?Math.abs(pAmt(r[C.cr])):0)-(C.db>=0&&isFinite(pAmt(r[C.db]))?Math.abs(pAmt(r[C.db])):0);
+  if(!isFinite(a)||!a)continue;if(C.dir>=0&&a>0&&/odchoz|debet|debit|vydaj|odepsan|^d$|out/.test(nrm(r[C.dir])))a=-a;
+  if(C.cur>=0){const cu=nrm(r[C.cur]).trim();if(cu&&!/^(czk|kc)$/.test(cu))continue}
+  const parts=[];for(const i of C.m){const v=String(r[i]||'').replace(/\s+/g,' ').trim();if(v&&!parts.some(p=>p.includes(v)))parts.push(v)}
+  let m=parts.join(' · ').slice(0,160),n=String((C.n>=0&&r[C.n])||(C.n2>=0&&r[C.n2])||'').replace(/\s+/g,' ').trim();
+  if(!n){const x=m.match(/(?:n[aá]kup|platba kartou|karetn[ií] transakce|purchase)[^:]*:\s*([^,;·]+)/i);n=x?x[1].trim():(parts[0]||'').split(/[,;]/)[0].trim()}
+  const full=' '+nrm(n+' '+m)+' ',raw=n,base=`${dd}|${a}|${raw}|${m}`;seen[base]=(seen[base]||0)+1;
+  const id=C.id>=0&&String(r[C.id]||'').trim()?'b'+fnv('b:'+String(r[C.id]).trim()):'h'+fnv(base+'#'+seen[base]);
+  const y=ptype(a,full);out.push({i:id,d:dd,a:Math.round(a*100)/100,n:/bankomat|Poplatek/.test(y)?(y==='Poplatek'?'Bankovní poplatek':'Bankomat'):(y==='Platba kartou'?cleanName(n,a).split(' ').slice(0,2).join(' '):cleanName(n,a)),y,h:autoCatText(a,full)})}
+ if(!out.length)throw'empty';return out}
+
+// jen nevratný otisk pro poznání už nahraných plateb (neobsahuje text z výpisu)
+const fnv=s=>{let a=0x811c9dc5,b=0x01000193;for(const ch of s){const c=ch.codePointAt(0);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,0x5bd1e995)>>>0}return a.toString(36)+b.toString(36)};
+// z názvu protistrany zůstane jen název obchodu; čísla, e-maily, adresy a jména soukromých osob se zahodí
+const COMP=/\b(s\.? ?r\.? ?o|a\.? ?s|spol|k\.? ?s|z\.? ?s|o\.? ?p\.? ?s|gmbh|ltd|inc|llc|group|bank\w*|druzstv\w*|svj|obec|mest\w*|urad|skol\w*|nadac\w*|pojist\w*|energ\w*|prodej|e?shop|market|potravin\w*|restaura\w*|lekarn\w*|cz|com|eu)\b/;
+function cleanName(s,a){s=String(s||'').split(/[,;·]/)[0].replace(/\S+@\S+/g,' ').replace(/https?:\/\/\S+/gi,' ').replace(/\bCZ\d{2}[\d ]{10,}/gi,' ').replace(/\+?\d[\d \/-]{3,}\d/g,' ').replace(/\d{3,}/g,' ')
+ .replace(/\b(d[eě]kuje za n[aá]kup|dne\b.*|[cč][aá]stka\b.*)$/i,' ').replace(/[*#_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-/:]+|[\s.\-/:]+$/g,'');
+ const w=s.split(' '),t=' '+nrm(s)+' ';
+ if(w.length>=2&&w.length<=3&&w.every(x=>/^[A-Za-zÀ-ž][A-Za-zÀ-ž'\-]+\.?$/.test(x))&&!COMP.test(t)&&!BR.some(([c,re])=>re.test(t)))s='';
+ return titleCase(s).replace(/\.(Com|Cz|Eu|Net|Org)\b/g,m=>m.toLowerCase()).slice(0,40)||(a>0?'Příchozí platba':'Odchozí platba')}
+const ptype=(a,s)=>/bankomat|vyber hotovosti|\batm\b/.test(s)?'Výběr z bankomatu':/poplat/.test(s)?'Poplatek':/inkas/.test(s)?'Inkaso':/trval/.test(s)?'Trvalý příkaz':/kart|nakup|purchase|apple pay|google pay/.test(s)?'Platba kartou':a>0?'Příchozí převod':'Odchozí převod';
+function autoCatText(a,s){if(a>0){if(BR[4][1].test(s))return'prevod';if(/\b(mzda|mzdy|vyplata|plat za|salary|payroll|odmena)\b/.test(s))return'vyplata';return'prijem'}for(const[c,re]of BR)if(re.test(s))return c;return'ostatni'}
+// ---- zařazení a výpočty ----
+const bkey=s=>nrm(s).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ')||'x';
+let bkSal=new Set();
+const GEN=/^(prichozi|odchozi) platba$/;
+const bcat=t=>{if(t.c)return t.c;const k=bkey(t.n);if(!GEN.test(k)&&bk.rules[k])return bk.rules[k];const h=t.h||autoCatText(t.a,' '+nrm(t.n)+' ');return t.a>0&&h==='prijem'&&!GEN.test(k)&&bkSal.has(k)?'vyplata':h};
+const mk=d=>d.slice(0,7),mname=k=>{const[y,m]=k.split('-');return ML[m-1]+' '+y},addM=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return `${y}-${String(m).padStart(2,'0')}`};
+function bkPrep(){const inc={};for(const t of bk.tx)if(t.a>0&&!t.c&&!GEN.test(bkey(t.n))){const k=bkey(t.n);(inc[k]||(inc[k]={}))[mk(t.d)]=(inc[k][mk(t.d)]||0)+t.a}
+ bkSal=new Set(Object.entries(inc).filter(([k,m])=>Object.keys(m).length>=2&&Object.values(m).reduce((s,v)=>s+v,0)/Object.keys(m).length>=5000).map(([k])=>k));
+ const M={};for(const t of bk.tx){const k=mk(t.d);(M[k]||(M[k]=[])).push(t);t.k=bcat(t)}return M}
+function mstat(list){const c={};let inc=0,out=0,sav=0;for(const t of list||[]){const x=c[t.k]||(c[t.k]={s:0,n:0,l:[]});x.s+=Math.abs(t.a);x.n++;x.l.push(t);
+  if(t.k==='prevod')continue;if(t.a>0)inc+=t.a;else if(t.k==='invest')sav-=t.a;else out-=t.a}
+ return{c,inc,out,sav,left:inc-out}}
+function recurring(M,keys){const last=keys.slice(-4),g={};for(const k of last)for(const t of M[k])if(t.a<0&&!['prevod','hotov','jidlo','rest'].includes(t.k)){const b=bkey(t.n)+(GEN.test(bkey(t.n))?'|'+Math.round(t.a):'');const x=g[b]||(g[b]={n:t.n,k:t.k,m:{}});(x.m[k]||(x.m[k]=[])).push(-t.a);x.k=t.k}
+ const r=[];for(const x of Object.values(g)){const ms=Object.keys(x.m).sort();if(ms.length<2||ms.some(k=>x.m[k].length>2))continue;const v=ms.map(k=>x.m[k].reduce((s,a)=>s+a,0));
+  if(Math.max(...v)/Math.min(...v)>1.2)continue;if(ms[ms.length-1]<keys[Math.max(0,keys.length-2)])continue;r.push({n:x.n,k:x.k,a:v[v.length-1],ms:ms.length})}
+ return r.sort((a,b)=>b.a-a.a)}
+const pctf=v=>num(v,v<10?1:0)+' %';
+function tips(M,keys){const now=today().slice(0,7),base=keys.filter(k=>k<now).pop()||keys[keys.length-1],S=mstat(M[base]),bi=keys.indexOf(base),P=keys.slice(Math.max(0,bi-3),bi).map(k=>mstat(M[k]));
+ const avg=c=>P.length?P.reduce((s,p)=>s+(p.c[c]?p.c[c].s:0),0)/P.length:0,loc=BLOC[+base.slice(5)-1],T=[],L=M[base]||[];
+ if(S.inc>0&&S.out>S.inc)T.push({w:9e9,i:'warn',col:'#c0392b',h:'Utrácíte víc, než vyděláte',s:`V ${loc} o ${czk(S.out-S.inc)} víc`});
+ for(const c of ['rest','jidlo','auto','doprava','nakupy','zabava','zdravi','ostatni','predpl','telefon']){const v=S.c[c]?S.c[c].s:0,a=avg(c);if(a>0&&v-a>300&&v>a*1.25)T.push({w:v-a,c,h:BC[c][0],s:`V ${loc} o ${czk(v-a)} víc než obvykle`})}
+ const rec=recurring(M,keys.slice(0,bi+1)).filter(r=>r.k==='predpl');if(rec.length){const s=rec.reduce((x,r)=>x+r.a,0);T.push({w:s*2,c:'predpl',h:'Zkontrolujte předplatné',s:`${rec.length} ${zn(rec.length,'služba','služby','služeb')} · ${czk(s)} měsíčně`})}
+ const del=L.filter(t=>t.a<0&&/\b(wolt|foodora|bolt food|damejidlo)\b/.test(nrm(t.n)));if(del.length>=2){const s=-del.reduce((x,t)=>x+t.a,0);T.push({w:s*.6,c:'rest',h:'Rozvoz jídla',s:`${del.length}× za ${czk(s)}, doma uvaříte za polovinu`})}
+ const sm=L.filter(t=>t.a<0&&t.a>-200&&['rest','jidlo','zabava','nakupy','ostatni'].includes(t.k));if(sm.length>=10){const s=-sm.reduce((x,t)=>x+t.a,0);T.push({w:s*.5,c:'ostatni',i:'dots',h:'Drobné útraty se sčítají',s:`${sm.length} plateb do 200 Kč · ${czk(s)}`})}
+ if(S.c.poplat)T.push({w:S.c.poplat.s+400,c:'poplat',h:'Poplatky bance',s:`${czk(S.c.poplat.s)}, existují účty zdarma`});
+ if(S.c.sazky)T.push({w:S.c.sazky.s+600,c:'sazky',h:'Sázky a loterie',s:`V ${loc} ${czk(S.c.sazky.s)}`});
+ if(S.c.hotov&&S.c.hotov.n>=3)T.push({w:350,c:'hotov',h:'Výběry z bankomatu',s:`${S.c.hotov.n}× · karta je přehlednější`});
+ T.sort((a,b)=>b.w-a.w);const good=S.inc>0&&S.left/S.inc>=.2,out=T.slice(0,good?3:4);
+ if(good)out.push({c:'invest',i:'grow',col:'#3c7a37',h:'Výborně, šetříte',s:`V ${loc} jste ušetřil ${pctf(S.left/S.inc*100)} příjmů`});
+ if(!out.length)out.push({c:'invest',i:'grow',col:'#3c7a37',h:'Žádné výkyvy',s:`V ${loc} jste utrácel jako obvykle`});return{base,list:out}}
+
+// ---- vzhled ----
+const bsym=(c,i,col)=>`<span class="sym" style="background:${col||BC[c][1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${BI[i||BC[c][2]]}</svg></span>`;
+const bmoney=(a,d)=>czk(Math.abs(a),Math.abs(a)%1&&d?2:0);
+function barsSVG(M,keys,sel){const last=keys[keys.length-1],ms=[];for(let i=5;i>=0;i--)ms.push(addM(last,-i));
+ const st=ms.map(k=>mstat(M[k])),mx=Math.max(1,...st.map(s=>Math.max(s.inc,s.out))),W=320,H=118,B=18,gw=W/6,bw=gw*.27;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Příjmy a výdaje za posledních 6 měsíců">${ms.map((k,i)=>{const s=st[i],x=i*gw,h1=s.inc/mx*(H-B-8),h2=s.out/mx*(H-B-8),on=k===sel,has=!!M[k];
+  return `<g${has?` data-bm="${k}"`:''} class="bg${on?' on':''}"><rect x="${x+3}" y="0" width="${gw-6}" height="${H}" rx="10" class="bh"/>${has?`<rect x="${(x+gw/2-bw-1.5).toFixed(1)}" y="${(H-B-h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h1,1.5).toFixed(1)}" rx="3" fill="#7fa37a"/><rect x="${(x+gw/2+1.5).toFixed(1)}" y="${(H-B-h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h2,1.5).toFixed(1)}" rx="3" fill="#e2603f"/>`:''}<text x="${x+gw/2}" y="${H-4}" text-anchor="middle">${MS[+k.slice(5)-1]}</text></g>`}).join('')}</svg>`}
+function donutSVG(S){const parts=BEXP.filter(c=>S.c[c]).map(c=>({c,v:S.c[c].s})).sort((a,b)=>b.v-a.v),tot=parts.reduce((s,p)=>s+p.v,0);if(!tot)return'';
+ const top=parts.slice(0,5),rest=parts.slice(5).reduce((s,p)=>s+p.v,0);if(rest)top.push({c:'ostatni',v:rest,more:1});
+ const R=54,C=2*Math.PI*R;let off=0;const seg=top.map(p=>{const len=p.v/tot*C,g=top.length>1?Math.min(2.2,len*.35):0,s=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${BC[p.c][1]}" stroke-width="17" stroke-dasharray="${Math.max(.01,len-g).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+ return `<div class="kc bdon"><svg viewBox="0 0 140 140" class="dn2" role="img" aria-label="Výdaje podle kategorií"><circle r="${R}" cx="70" cy="70" fill="none" stroke="rgba(42,33,28,.06)" stroke-width="17"/>${seg}<text x="70" y="64" text-anchor="middle" class="dl">Výdaje</text><text x="70" y="84" text-anchor="middle" class="dv">${esc(czk(tot))}</text></svg>
+ <ul class="dleg">${top.map(p=>`<li${p.more?'':` data-bgo="${p.c}"`}><i style="background:${BC[p.c][1]}"></i><span>${p.more?'Další kategorie':BC[p.c][0]}</span><b>${esc(pctf(p.v/tot*100))}</b></li>`).join('')}</ul></div>`}
+const txRow=t=>`<li><button class="ar" data-bt="${esc(t.i)}">${chip(t.d)}<span class="hm"><b>${esc(t.n)}</b>${t.y?`<small>${esc(t.y)}</small>`:''}</span><span class="hv${t.a>0?' up':''}">${t.a>0?'+':''}${esc(bmoney(t.a,1))}</span></button></li>`;
+function bPanel(id,sym,title,sub,right,body){const open=!!bkUi.o[id];
+ return `<section class="news cpan${open?'':' closed'}" id="bp-${id}" aria-label="${esc(title)}"><div class="nh"><button class="ntog" data-bp="${id}" aria-expanded="${open}" aria-controls="bpb-${id}">${sym}<span class="cm"><span class="cn an1">${esc(title)}</span><span class="ar2"><span class="cq">${sub}</span><span class="cval">${right}</span></span></span><span class="chev">${DOWN}</span></button></div>
+ <div class="nbody" id="bpb-${id}"><div class="nin"><div class="cpin">${body}</div></div></div></section>`}
+function catBody(c,x,a){const big=x.l.reduce((m,t)=>Math.abs(t.a)>Math.abs(m.a)?t:m,x.l[0]);
+ return `<div class="kst akst"><div><span>Obvykle za měsíc</span><b>${a?esc(czk(a)):'—'}</b></div><div><span>Největší platba</span><b>${esc(bmoney(big.a))}</b></div></div><ul class="hl agl">${x.l.slice().sort((p,q)=>q.d.localeCompare(p.d)||Math.abs(q.a)-Math.abs(p.a)).map(txRow).join('')}</ul>`}
+const bkHTML=()=>`<section class="kw wrap" id="bw" aria-label="Bankovnictví"></section>`;
+function bImport(empty){const L=bk&&bk.tx.length?bk.tx[bk.tx.length-1].d:'',now=today(),eom=new Date(+now.slice(0,4),+now.slice(5,7),0).getDate();
+ const cal=`<a class="acal" target="_blank" rel="noopener" href="/api/ics?t=${encodeURIComponent('Nahrát výpis z banky do aplikace')}&amp;d=${now.slice(0,8)}${eom}&amp;r=m&amp;h=18">${CAL}Připomínat na konci měsíce</a>`;
+ return `<div class="kc bimp">${empty?`<h2 class="kt">Nahrajte výpis z banky</h2><ol class="bsteps"><li>V internetovém bankovnictví otevřete <b>historii plateb</b>.</li><li>Zvolte <b>Export</b> ve formátu <b>CSV</b>.</li><li>Tady klepněte na tlačítko a vyberte soubor.</li></ol><label class="kbtn" for="bfile">Vybrat výpis (CSV)</label>`
+ :`<div class="krow"><div><div class="kl">Výpisy z banky</div><div class="kmeta" style="margin-top:2px">Do ${esc(dd(L))} · ${esc(num(bk.tx.length,0))} plateb</div></div><label class="kbtn sec" for="bfile">Nahrát výpis</label></div>`}
+ <input type="file" id="bfile" accept=".csv,text/csv,text/plain,application/vnd.ms-excel" class="vh">${bkMsg?`<div class="kmsg${bkMsg.err?' err':''}" role="status">${esc(bkMsg.t)}</div>`:''}${cal}
+ ${empty?'<p class="kmeta bsafe">Výpis zůstane jen v tomto telefonu, zašifrovaný vaším PINem.</p>':''}</div>`}
+function renderBank(){const W=document.getElementById('bw');if(!W)return;
+ if(!window.crypto||!crypto.subtle){W.innerHTML='<div class="kc"><div class="nmsg">Tenhle prohlížeč neumí data zašifrovat, proto bankovnictví nejde zapnout.</div></div>';return}
+ if(!bk&&!bkBad){W.innerHTML='<div class="kc"><div class="nmsg">Odemykám…</div></div>';bkLoad().then(renderBank);return}
+ if(bkBad){W.innerHTML=`<div class="kc"><h2 class="kt">Výpisy jsou zamčené</h2><p class="kmeta">Byly zašifrované předchozím PINem. Nahrajte je prosím znovu.</p></div>${bImport(true).replace('<h2 class="kt">Nahrajte výpis z banky</h2>','')}`;return}
+ if(!bk.tx.length){W.innerHTML=bImport(true);return}
+ const M=bkPrep(),keys=Object.keys(M).sort(),sel=keys.includes(bkUi.m)?bkUi.m:keys[keys.length-1],si=keys.indexOf(sel),S=mstat(M[sel]),T=tips(M,keys),P=keys.slice(Math.max(0,si-3),si).map(k=>mstat(M[k]));
+ const avg=c=>P.length?P.reduce((s,p)=>s+(p.c[c]?p.c[c].s:0),0)/P.length:0;
+ const now=today(),prev=addM(now.slice(0,7),-1),last=bk.tx[bk.tx.length-1].d,need=last<prev+'-25';
+ const tipsH=`<div class="kc btips"><div class="bth"><span class="bti"><svg viewBox="0 0 24 24" aria-hidden="true">${BI.bulb}</svg></span><div><h2>Tipy pro měsíc ${ML[+now.slice(5,7)-1].toLowerCase()}</h2><small>podle výpisu za ${esc(ML[+T.base.slice(5)-1].toLowerCase())}</small></div></div>
+  ${need?`<label class="btp tnew" for="bfile"><i style="background:#8b5cd6"><svg viewBox="0 0 24 24" aria-hidden="true">${BI.plus}</svg></i><span><b>Nahrajte výpis za ${esc(ML[+prev.slice(5)-1].toLowerCase())}</b><small>Klepněte a vyberte soubor z banky</small></span></label>`:''}
+  ${T.list.map(t=>`<div class="btp"><i style="background:${t.col||BC[t.c][1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${BI[t.i||BC[t.c][2]]}</svg></i><span><b>${esc(t.h)}</b><small>${esc(t.s)}</small></span></div>`).join('')}</div>`;
+ const rate=S.inc>0?S.left/S.inc*100:null;
+ const mon=`<div class="kc bmon"><div class="bnav"><button class="chev" data-bm="${si>0?keys[si-1]:''}" aria-label="Předchozí měsíc"${si>0?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b>${esc(mname(sel))}</b><button class="chev" data-bm="${si<keys.length-1?keys[si+1]:''}" aria-label="Další měsíc"${si<keys.length-1?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="b3"><div><span>Příjmy</span><b class="up">${esc(czk(S.inc))}</b></div><div><span>Výdaje</span><b>${esc(czk(S.out))}</b></div><div><span>Ušetřeno</span><b class="${S.left<0?'dn':''}">${esc(czk(S.left))}</b>${rate!=null?`<small class="${S.left<0?'dn':'up'}">${S.left<0?'−':''}${esc(pctf(Math.abs(rate)))}</small>`:''}</div></div>
+  <div class="bch">${barsSVG(M,keys,sel)}</div><div class="lg bkl"><span><i style="background:#7fa37a"></i>Příjmy</span><span><i style="background:#e2603f"></i>Výdaje</span></div></div>`;
+ const cats=BEXP.filter(c=>S.c[c]).sort((a,b)=>S.c[b].s-S.c[a].s).map(c=>{const x=S.c[c],a=avg(c),d=a?(x.s-a)/a*100:null;
+  return bPanel(c,bsym(c),BC[c][0],`${x.n} ${zn(x.n,'platba','platby','plateb')}${d!=null&&Math.abs(d)>=10?` · <span class="${d>0?'dn':'up'}">${d>0?'▲':'▼'} ${esc(pctf(Math.abs(d)))}</span>`:''}`,esc(czk(x.s)),catBody(c,x,a))}).join('');
+ const il=BINC.flatMap(c=>S.c[c]?S.c[c].l:[]),incP=il.length?bPanel('inc',bsym('vyplata','wallet','#3c7a37'),'Příjmy',`${il.length} ${zn(il.length,'platba','platby','plateb')}`,`<span class="up">+${esc(czk(S.inc))}</span>`,`<ul class="hl agl">${il.sort((p,q)=>q.d.localeCompare(p.d)).map(txRow).join('')}</ul>`):'';
+ const extra=['invest','prevod'].filter(c=>S.c[c]).map(c=>bPanel(c,bsym(c),BC[c][0],c==='prevod'?'nepočítá se do výdajů':`${S.c[c].n} ${zn(S.c[c].n,'platba','platby','plateb')}`,esc(czk(S.c[c].s)),`<ul class="hl agl">${S.c[c].l.sort((p,q)=>q.d.localeCompare(p.d)).map(txRow).join('')}</ul>`)).join('');
+ const rec=recurring(M,keys.slice(0,si+1)),recP=rec.length?bPanel('rec',bsym('predpl','repeat','#8b5cd6'),'Pravidelné platby',`${rec.length} ${zn(rec.length,'platba','platby','plateb')} měsíčně`,esc(czk(rec.reduce((s,r)=>s+r.a,0))),`<ul class="hl agl">${rec.map(r=>`<li class="brec"><span class="bdot" style="background:${BC[r.k][1]}"></span><span class="hm"><b>${esc(r.n)}</b><small>${esc(BC[r.k][0])}</small></span><span class="hv">${esc(czk(r.a))}</span></li>`).join('')}</ul>`):'';
+ W.innerHTML=tipsH+mon+donutSVG(S)+cats+incP+extra+recP+bImport(false)}
+async function bkImportFile(f){bkMsg=null;if(!f)return;
+ if(f.size>8e6){bkMsg={err:true,t:'Soubor je moc velký. Vyberte prosím výpis ve formátu CSV.'};return renderBank()}
+ const buf=await f.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('windows-1250').decode(buf)}
+ let rows;try{rows=readBank(text)}catch(e){bkMsg={err:true,t:e==='format'?'Tenhle soubor neumím přečíst. Stáhněte prosím výpis jako CSV, případně pošlete Claudovi první řádek souboru.':'Ve výpisu jsem nenašel žádné platby.'};return renderBank()}
+ await bkLoad();if(bkBad){bk={tx:[],rules:{}};bkBad=false}
+ const known=new Set(bk.tx.map(t=>t.i)),add=rows.filter(t=>!known.has(t.i)&&known.add(t.i)),prevTx=bk.tx;
+ bk.tx=bk.tx.concat(add).sort((a,b)=>a.d.localeCompare(b.d));
+ if(!await bkSave()){bk.tx=prevTx;bkMsg={err:true,t:'Výpis se nepodařilo uložit, v telefonu došlo místo.'};return renderBank()}
+ const ds=rows.map(r=>r.d).sort();bkMsg={t:add.length?`Hotovo: ${num(add.length,0)} ${zn(add.length,'nová platba','nové platby','nových plateb')} (${dd(ds[0])} – ${dd(ds[ds.length-1])}).`:'Nic nového, všechny platby už aplikace zná.'};
+ if(add.length){bkUi.m=mk(add.map(t=>t.d).sort().pop());saveBkUi()}renderBank();window.scrollTo(0,0)}
+function bkSheet(id){const t=bk.tx.find(x=>x.i===id);if(!t)return;const cur=bcat(t),list=t.a>0?BINC.concat(['prevod','invest']):BEXP.concat(['invest','prevod']);
+ const el=mkSheet(`<h4>${esc(t.n)}</h4><p class="bsh"><span>${esc(dd(t.d))}</span><b class="${t.a>0?'up':''}">${t.a>0?'+':'−'}${esc(bmoney(t.a,1))}</b></p>${t.y?`<p class="bdesc">${esc(t.y)}</p>`:''}
+ <label class="fl">Kategorie</label><div class="bcats" role="radiogroup">${list.map(c=>`<button type="button" class="bcc" data-bc="${c}" role="radio" aria-checked="${c===cur}"><i style="background:${BC[c][1]}"></i>${esc(BC[c][0])}</button>`).join('')}</div>
+ ${GEN.test(bkey(t.n))?'':`<label class="tog"><input type="checkbox" id="b-all" checked> Takhle zařadit i další platby „${esc(t.n)}“</label>`}
+ <div class="acts"><button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div>`);let pick=cur;
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;pick=b.dataset.bc;el.querySelectorAll('[data-bc]').forEach(x=>x.setAttribute('aria-checked',x===b))});
+ el.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=bkey(t.n);
+  if(el.querySelector('#b-all')&&el.querySelector('#b-all').checked){bk.rules[k]=pick;for(const x of bk.tx)if(bkey(x.n)===k)delete x.c}else t.c=pick;
+  if(!await bkSave())return toast('Uložení se nepovedlo');closeSheet();const y=window.scrollY;renderBank();window.scrollTo(0,y);toast('Uloženo')})}
+
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
  const pills=key==='nepodnikatel'?pillsHTML(NP,'nepodnikatel'):'';
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
-function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',slim=fin||kp||ap;
- app.innerHTML=`<main class="world w-n"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
- document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}if(ap)renderAuto()}
+function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',bp=h==='nepodnikatel-finance-banky',slim=fin||kp||ap||bp;
+ app.innerHTML=`<main class="world w-n"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${bp?bkHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+ document.body.style.background='var(--n-bg)';if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}if(ap)renderAuto();if(bp){bkMsg=null;renderBank()}}
 
 function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
 function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
@@ -728,7 +989,7 @@ for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventLi
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouch<300&&!e.target.closest('a,button,input,textarea,select,label'))e.preventDefault();lastTouch=t},{passive:false});
 app.addEventListener('submit',e=>{if(unlocked&&e.target.id==='aunl'){e.preventDefault();auLoad()}});
-app.addEventListener('change',e=>{if(unlocked&&e.target.id==='kfile'){const f=e.target.files&&e.target.files[0];e.target.value='';importFile(f)}});
+app.addEventListener('change',e=>{if(unlocked&&e.target.id==='bfile'){const f=e.target.files&&e.target.files[0];e.target.value='';bkImportFile(f);return}if(unlocked&&e.target.id==='kfile'){const f=e.target.files&&e.target.files[0];e.target.value='';importFile(f)}});
 app.addEventListener('pointermove',e=>{const b=e.target.closest('.ch');if(b)scrub(e,b)});
 app.addEventListener('pointerdown',e=>{const b=e.target.closest('.ch');if(b)scrub(e,b)});
 for(const ev of ['pointerleave','pointercancel'])app.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.ch');if(b)unscrub(b)},true);
@@ -743,6 +1004,10 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
  if(!unlocked)return;
  const nb=e.target.closest('[data-n]');if(nb){if(nb.dataset.n==='fs')setFull(!newsFull);else if(nb.dataset.n==='tog'){if(newsFull)return;newsUi.open=!newsUi.open;LS.set('jiri-news-ui',newsUi);document.getElementById('news').classList.toggle('closed',!newsUi.open);nb.setAttribute('aria-expanded',newsUi.open)}else loadNews(true);return}
  const cp=e.target.closest('[data-cp]');if(cp){const c=cp.dataset.cp,P=document.getElementById('cp-'+c);krUi.o[c]=!krUi.o[c];saveUi();P.classList.toggle('closed',!krUi.o[c]);cp.setAttribute('aria-expanded',!!krUi.o[c]);if(krUi.o[c]){drawChart(c);loadKr(false)}return}
+ const bpp=e.target.closest('[data-bp]');if(bpp){const c=bpp.dataset.bp;bkUi.o[c]=!bkUi.o[c];saveBkUi();document.getElementById('bp-'+c).classList.toggle('closed',!bkUi.o[c]);bpp.setAttribute('aria-expanded',!!bkUi.o[c]);return}
+ const bmm=e.target.closest('[data-bm]');if(bmm){if(bmm.dataset.bm){bkUi.m=bmm.dataset.bm;saveBkUi();renderBank()}return}
+ const btt=e.target.closest('[data-bt]');if(btt){bkSheet(btt.dataset.bt);return}
+ const bgo=e.target.closest('[data-bgo]');if(bgo){const c=bgo.dataset.bgo,P=document.getElementById('bp-'+c);if(P){if(!bkUi.o[c]){bkUi.o[c]=true;saveBkUi();P.classList.remove('closed');P.querySelector('.ntog').setAttribute('aria-expanded',true)}P.scrollIntoView({behavior:'smooth',block:'start'})}return}
  const ap=e.target.closest('[data-ap]');if(ap){const c=ap.dataset.ap;auUi.o[c]=!auUi.o[c];LS.set('jiri-auto-ui',auUi);document.getElementById('ap-'+c).classList.toggle('closed',!auUi.o[c]);ap.setAttribute('aria-expanded',!!auUi.o[c]);return}
  const aa=e.target.closest('[data-aa]');if(aa){auSheet(aa.dataset.aa);return}
  const ae=e.target.closest('[data-ae]');if(ae){const[k,i]=ae.dataset.ae.split('|');auSheet(k,i);return}
