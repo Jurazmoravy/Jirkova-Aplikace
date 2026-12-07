@@ -227,6 +227,11 @@ h1{font-size:clamp(34px,8vw,48px);line-height:1.04;letter-spacing:-.03em;margin:
 .sym svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .aadd{width:100%;margin-top:14px;border:0;font:inherit;font-weight:700}
 .anote{font-style:italic}
+.acal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:14px;border-radius:14px;background:rgba(124,77,201,.11);color:#6a3fbf;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.acal svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acal:active{background:rgba(124,77,201,.2)}
+.acal:focus-visible{outline:3px solid #6a3fbf;outline-offset:2px}
+.acalh{font-size:13px!important;text-align:center;margin:8px 0 0!important}
 .arun{margin-top:16px;padding-top:12px;border-top:1px solid rgba(42,33,28,.08);font-size:13px;color:var(--mut);text-align:center}
 .cpan .an1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,4.3vw,17px)}
 .ar2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:2px}
@@ -642,6 +647,8 @@ async function auLoad(){const m=document.getElementById('aumsg'),v=document.getE
  let d;try{d=await auUnlock(v)}catch(_){m.style.color='';m.textContent='Kód nesedí. Zkontrolujte ho prosím a zkuste to znovu.';return}
  au.car=Object.assign({},d.car,au.car.vin?au.car:{});for(const k of ['fuel','serv','docs']){const have=new Set(au[k].map(x=>x.id));for(const x of d[k]||[])if(!have.has(x.id))au[k].push(x)}
  if(!saveAu()){m.textContent='Nepodařilo se uložit, v telefonu došlo místo pro aplikaci.';return}renderAuto();toast('Údaje z Excelu načtené')}
+const CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
+const calLink=(t,d,n,a)=>`<a class="acal" target="_blank" rel="noopener" href="/api/ics?t=${encodeURIComponent(t)}&amp;d=${encodeURIComponent(d)}&amp;n=${encodeURIComponent(n)}&amp;a=${a}">${CAL}Přidat do kalendáře</a><p class="acalh">Celodenní událost ${esc(dd(d))}, připomene se ${a} dní předem a v ten den v 9:00.</p>`;
 function auSheet(kind,id){const L=au[kind],x=id?L.find(e=>e.id===id):null;
  const v=(k,d='')=>esc(x&&x[k]!=null&&x[k]!==''?(typeof x[k]==='number'?String(x[k]).replace('.',','):x[k]):d);
  const T={fuel:x?'Upravit tankování':'Nové tankování',serv:x?'Upravit opravu':'Nová oprava',docs:x?'Upravit záznam':'Nová pojistka, známka nebo smlouva'}[kind];
@@ -650,7 +657,7 @@ function auSheet(kind,id){const L=au[kind],x=id?L.find(e=>e.id===id):null;
  const body={fuel:f('a-d','Datum',`type="date" required value="${v('d',today())}"`)+f('a-l','Natankováno (litry)',`${dec} placeholder="např. 45,5" value="${v('l')}"`)+f('a-k','Zaplaceno (Kč)',`${dec} placeholder="např. 1 850" value="${v('k')}"`)+f('a-km','Stav tachometru (km)',`inputmode="numeric" autocomplete="off" placeholder="např. 256 400" value="${x&&x.km?v('km'):''}"`)+f('a-n','Najeto od minulého tankování (km)',`${dec} placeholder="nevyplníte-li, dopočítám z tachometru" value="${x&&x.n?v('n'):''}"`),
   serv:f('a-d','Datum',`type="date" required value="${v('d',today())}"`)+f('a-t','Typ opravy',`maxlength="120" placeholder="např. výměna oleje a filtru" value="${v('t')}"`)+f('a-k','Cena (Kč)',`${dec} placeholder="0, když je v ceně jiné opravy" value="${x&&x.k?v('k'):''}"`)+f('a-km','Stav tachometru (km)',`inputmode="numeric" autocomplete="off" value="${x&&x.km?v('km'):''}"`)+`<label class="fl" for="a-p">Poznámka</label><textarea class="in" id="a-p" maxlength="300">${x?esc(x.p||''):''}</textarea>`,
   docs:f('a-t','Položka',`maxlength="80" list="a-tl" placeholder="např. Pojistka" value="${v('t')}"`)+'<datalist id="a-tl"><option value="Pojistka"><option value="Povinné ručení"><option value="Havarijní pojištění"><option value="Dálniční známka"><option value="STK a emise"><option value="Smlouva"></datalist>'+f('a-od','Platí od',`type="date" value="${v('od',today())}"`)+f('a-do','Platí do',`type="date" value="${v('do')}"`)+f('a-k','Cena (Kč)',`${dec} value="${v('k')}"`)+`<label class="tog"><input type="checkbox" id="a-paid" ${!x||x.paid?'checked':''}> Zaplaceno</label>`}[kind];
- const el=mkSheet(`<h4>${T}</h4>${body}<div class="err" id="a-m" role="alert"></div><div class="acts">${x?'<button type="button" class="btn del" id="a-del">Smazat</button>':''}<button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div>`);
+ const el=mkSheet(`<h4>${T}</h4>${body}<div class="err" id="a-m" role="alert"></div><div class="acts">${x?'<button type="button" class="btn del" id="a-del">Smazat</button>':''}<button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri">Uložit</button></div>${kind==='docs'&&x&&x.do?calLink(`${x.t} – konec platnosti`,x.do,`Platí od ${dd(x.od)} do ${dd(x.do)} · ${czk(x.k||0)}${x.paid?'':' · zatím nezaplaceno'}`,7):''}`);
  const g=i=>{const e=el.querySelector('#'+i);return e?e.value.trim():''},bad=t=>{el.querySelector('#a-m').textContent=t};
  el.addEventListener('click',e=>{if(e.target.id==='a-del'){if(!confirm('Opravdu smazat tento záznam?'))return;au[kind]=L.filter(e=>e!==x);saveAu();closeSheet();renderAuto();toast('Záznam smazán')}});
  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const o=x?Object.assign({},x):{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
