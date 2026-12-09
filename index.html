@@ -530,6 +530,25 @@ div.zs{cursor:default}
 .zundo button{min-height:44px;border:0;border-radius:10px;background:#8fd16a;color:#0c120d;font:inherit;font-weight:800;padding:0 14px;cursor:pointer}
 .veil.w-z .btn.pri.zdanger{background:#d93a33}
 @media(max-width:360px){.zhd h2{font-size:28px}.zs b{font-size:20px}.zs{padding:8px 10px}.zs span{font-size:11.5px}.znav button{font-size:10.5px}.znav .zni{width:46px}.zqa{grid-template-columns:repeat(2,1fr)}.zkw span{font-size:16px}}
+.scw{padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px,env(safe-area-inset-left,0px))}
+.scph{display:inline-block;margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--tn);color:var(--tnc)}
+.scph.zji,.scph.nab,.scph.uz,.scph.g{background:var(--tg);color:var(--tgc)}.scph.nam,.scph.y{background:var(--ty);color:var(--tyc)}.scph.zach,.scph.r{background:var(--tr);color:var(--trc)}
+.sch{margin:16px 0 6px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.zstep h2+.sch{margin-top:4px}.sch.scq{margin:20px 2px 0}
+.scb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.scb li{position:relative;padding:0 0 0 22px;font-size:17px;font-weight:650;line-height:1.35}
+.scb li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--sup)}
+.scex{margin-top:14px}.scex summary{min-height:44px;display:flex;align-items:center;font-weight:750;color:var(--acc);cursor:pointer;list-style:none}
+.scex summary::-webkit-details-marker{display:none}.scex summary::before{content:"";display:inline-block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 12px 0 4px;transition:transform .2s}.scex[open] summary::before{transform:rotate(45deg)}
+.scex .zsay{margin-top:4px}
+.zopt.g{border-color:var(--acc);border-width:2px}.zopt.r{border-color:color-mix(in srgb,var(--trc) 40%,var(--line))}.zopt.r::after{color:var(--trc)}
+.zopt.end.r{background:var(--tr);color:var(--trc)}.zopt.end:not(.g):not(.r){background:var(--ty);color:var(--tyc)}
+.scqk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.scqk button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;padding:0 14px;cursor:pointer}
+.scprep{padding:0 16px;margin-bottom:14px}.scpt{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;font-weight:800;cursor:pointer;padding:0}
+.scpt i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}.scpt[aria-expanded="true"] i svg{transform:rotate(180deg)}
+.scpg{padding:0 0 16px}.scpg h3{margin:12px 0 6px}.scpg .scb li{font-size:15.5px;font-weight:600}
+.scend .zbtn.pri{display:flex;width:100%;min-height:56px;font-size:17px;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.sheet,.dots.bad{animation:none}.door .go,.pill{transition:none}}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
@@ -626,7 +645,8 @@ NP.find(x=>x.id==='finance').kids=[
  {id:'platby',name:'Seznam plateb k\u00a0provedení',ic:'<path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15l-2.6-1.5-2.6 1.5-2.6-1.5-2.6 1.5-2.6-1.5V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>'}];
 const PG={};for(const x of NP){PG['nepodnikatel-'+x.id]={x,back:'nepodnikatel'};for(const k of x.kids||[])PG[`nepodnikatel-${x.id}-${k.id}`]={x:k,back:'nepodnikatel-'+x.id}}
 const PP=[{id:'zahrabros',name:'Zahrabros',img:'/zahrabros.png'}];
-PP[0].kids=[{id:'crm',name:'CRM databáze oslovených firem',ic:'<path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v14H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M18 7.5h1.5M18 11h1.5M18 14.5h1.5"/><circle cx="11.5" cy="10" r="2.3"/><path d="M7.8 16.2c.6-1.8 2-2.7 3.7-2.7s3.1.9 3.7 2.7"/>'}];
+PP[0].kids=[{id:'crm',name:'CRM databáze oslovených firem',ic:'<path d="M5 4.5h11.5A1.5 1.5 0 0 1 18 6v14H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M18 7.5h1.5M18 11h1.5M18 14.5h1.5"/><circle cx="11.5" cy="10" r="2.3"/><path d="M7.8 16.2c.6-1.8 2-2.7 3.7-2.7s3.1.9 3.7 2.7"/>'},
+ {id:'sales',name:'Sales Call',ic:'<path d="M5.5 4.5h3l1.5 4-2 1.3a9 9 0 0 0 4.2 4.2l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A14 14 0 0 1 4 6.1a1.5 1.5 0 0 1 1.5-1.6z"/><path d="M15 4.5h5v4M20 4.5l-5 5"/>'}];
 for(const x of PP){PG['podnikatel-'+x.id]={x,back:'podnikatel'};for(const k of x.kids||[])PG[`podnikatel-${x.id}-${k.id}`]={x:k,back:'podnikatel-'+x.id}}
 const pillsHTML=(list,pre)=>`<nav class="wrap pills" aria-label="Oblasti">${list.map(x=>`<button class="pill" data-go="${pre}-${x.id}">${x.img?`<span class="ic zic"><img src="${x.img}" alt=""></span>`:`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></span>`}<span class="lb">${x.name}</span><span class="ar">${NEXT}</span></button>`).join('')}</nav>`;
 
@@ -1522,15 +1542,146 @@ function zDataSheet(){const b=LS.get('jiri-zb-bak');const el=mkSheet(`<h4>Import
  <div class="acts"><button type="button" class="btn" id="f-x">Zavřít</button></div>`);
  el.addEventListener('click',e=>{const x=e.target.closest('[data-zx]');if(x)zExport(x.dataset.zx)})}
 const zbHTML=()=>`<div class="wrap zw" id="zw"><p class="zempty">Načítám…</p></div><nav class="znav" id="znav" aria-label="CRM">${[['firmy','Firmy'],['call','Volat'],['port','Portfolio'],['out','Vyřazené'],['fb','Zpětná vazba']].map(([v,l])=>`<button data-zv="${v}"><span class="zni">${ZI[v]}</span><span>${l}</span></button>`).join('')}</nav>`;
+// --- Sales Call: samostatný asistent hovoru (nic neukládá, jen radí) ---
+// uzel: t název, ph fáze, b body co říct, ex ukázka vlastními slovy, tip rada, o možnosti [text, cíl, tón g/r]
+const SCPH={uvod:'Úvod',zji:'Zjištění',nab:'Nabídka',nam:'Námitka',zach:'Záchrana',uz:'Uzavření'};
+const SC={
+ open:{t:'Otevření hovoru',ph:'uvod',b:['Jiří, Zahrabros – místní firma','Údržba zeleně a sečení areálů firem','Nic neprodávám – jen zjišťuju, jak to mají','Zeptej se: kdo má na starost areál?'],
+  ex:'Dobrý den, tady Jiří ze Zahrabrosu. Staráme se o zeleň v areálech firem tady v okolí. Zkusím to krátce – kdo má u vás na starost areál a zeleň kolem budovy?',
+  tip:'Řekni jméno pomalu a usměj se – je to slyšet. Vynech „neruším?“ a „volám vám, abych vám nabídl“ – přesně tohle zní jako call centrum.',
+  o:[['Ano, to jsem já','tojsem','g'],['Má to na starost někdo jiný','jiny'],['Nemáme zájem','nezajem','r'],['Teď nemám čas','cas'],['Pošlete mi e-mail','email'],['Kolik to stojí?','cena'],['Nezvedl / hlasová schránka','schranka']]},
+ tojsem:{t:'Důvod hovoru',ph:'uvod',b:['Poděkuj, že to vzal','Proč voláš: ulehčujeme firmám starost o zeleň','Jedna otázka: jak to mají teď?','Pak mlč a poslouchej'],
+  ex:'Výborně, díky. Firmám tady v okolí sečeme a staráme se o celé areály, aby to nemuselo řešit vedení ani údržbáři. Můžu se zeptat, jak to máte vyřešené teď?',
+  tip:'Po otázce nech ticho, i když je to nepříjemné. Kdo se ptá, ten vede hovor.',
+  o:[['Nikdo to pořádně neřeší','problem','g'],['Má zájem – ať pošlu nabídku','zajem','g'],['Řešíme si to sami','sami'],['Máme jinou firmu','firma'],['Kolik to stojí?','cena'],['Nemáme zájem','nezajem','r']]},
+ problem:{t:'Zjisti, co ho trápí',ph:'zji',b:['Kolik je tam zhruba trávy a zeleně?','Co je nejvíc otravné – tráva, keře, listí?','Kdo to řeší, když to přeroste?','Jak by vypadal ideál?'],
+  ex:'A co vás na tom nejvíc trápí – že to přeroste, nebo že to musí někdo pořád hlídat a připomínat?',
+  tip:'Zapisuj si jeho slova. V nabídce je pak zopakuj („říkal jste, že…“) – to prodává líp než jakákoli reklama.',
+  o:[['Popsal problém','nabidka','g'],['Nic ho netrápí','spokojeni','r'],['Kolik to stojí?','cena']]},
+ nabidka:{t:'Nabídka na míru',ph:'nab',b:['Zopakuj jeho problém jeho slovy','Řešení: pravidelná péče za pevnou cenu','Jedna firma na všechno – tráva, keře, listí','Návrh: prohlídka zdarma, 15 minut','Dva termíny na výběr'],
+  ex:'Říkal jste, že… Přesně tohle řešíme – jezdíme pravidelně, vy se o nic nestaráte a máte pevnou cenu. Navrhuju, že se přijedu na 15 minut podívat a dám vám konkrétní nabídku. Hodí se vám spíš úterý, nebo čtvrtek?',
+  tip:'Neprodávej sečení, prodávej klid: „nemusíte to řešit“. A vždycky nabídni dva termíny – vybírá se snáz, než odmítá.',
+  o:[['Souhlasí s prohlídkou','!meet','g'],['Pošlete nabídku e-mailem','email'],['Kolik to stojí?','cena'],['Musím to probrat se šéfem','sef'],['Rozmyslím si to','rozmysli'],['Nemá zájem','nezajem','r']]},
+ zajem:{t:'Má zájem',ph:'uz',b:['Teď už nic nevysvětluj – domluv krok','Prohlídka zdarma, 15 minut','Dva termíny na výběr','Kdo tě areálem provede?'],
+  ex:'Super, to mě těší. Abych vám dal přesnou cenu, potřebuju areál vidět – stačí 15 minut. Hodí se vám úterý dopoledne, nebo čtvrtek odpoledne?',
+  tip:'Když řekne ano, přestaň prodávat. Každá další věta navíc je šance, že si to rozmyslí.',
+  o:[['Termín domluven','!meet','g'],['Chce nejdřív nabídku e-mailem','email'],['Ozvat se později','!later']]},
+ sami:{t:'Řešíme si to sami',ph:'nam',b:['Pochval to – nekonkuruj jejich lidem','Nabídni se na špičky','První jarní seč, velké plochy, dovolené','Zeptej se: stíhají to vždycky?'],
+  ex:'To je fajn, že máte vlastní lidi. Spousta firem nás volá právě na špičky – první jarní seč, velké plochy nebo když jsou údržbáři na dovolené. Stíhají to vaši kluci vždycky?',
+  tip:'Cílem není nahradit jejich údržbáře, ale být jejich záloha. Malé „ano“ vede k velkému.',
+  o:[['Ne vždy, občas nestíhají','problem','g'],['Má zájem o výpomoc','zajem','g'],['Stíhají to v pohodě','sami2','r']]},
+ sami2:{t:'Záchrana: mají vlastní lidi',ph:'zach',b:['Čas jejich lidí taky něco stojí','Stroje, nafta, opravy, pojištění','U nás jedna faktura a hotovo','Nabídni srovnání zdarma'],
+  ex:'Rozumím. Jen pro zajímavost – hodně firem zjistí, že když sečtou čas lidí, stroje a opravy, vyjde je to dráž než externí firma. Můžu vám připravit srovnání zdarma, ať to máte černé na bílém?',
+  tip:'Poslední pokus. Když řekne ne, s úsměvem to ukonči – nech otevřené dveře.',
+  o:[['Ano, srovnání chce','zajem','g'],['Ozvat se před sezónou','!later'],['Ne, díky','!no','r']]},
+ firma:{t:'Máme jinou firmu',ph:'nam',b:['Nikdy nekritizuj konkurenci','Zeptej se na spokojenost 1–10','Do kdy jim běží smlouva?','Nabídni se jako záloha'],
+  ex:'To je dobře, že to máte zajištěné. Můžu se zeptat – kdybyste jim měl dát známku od 1 do 10, jak jste spokojený?',
+  tip:'Cokoli pod 9 je šance. Pak se zeptej: „Co by muselo být jinak, aby to byla desítka?“',
+  o:[['Dal 8 a míň','firma2','g'],['Řekl, kdy končí smlouva','!later'],['Jsou úplně spokojení','spokojeni','r']]},
+ firma2:{t:'Šance: není to desítka',ph:'zji',b:['Co by muselo být jinak, aby to byla 10?','Spolehlivost, termíny, komunikace, cena?','Nabídni přesně to, co chybí','Navrhni nezávaznou prohlídku a srovnání'],
+  ex:'A co by muselo být jinak, aby to byla desítka? … To je přesně věc, na které si zakládáme. Přijedu se podívat a dám vám srovnání – nic vás to nestojí a budete mít s čím porovnat.',
+  tip:'Nech ho, ať si problém řekne sám – a teprve pak nabídni řešení. Nehádej za něj.',
+  o:[['Souhlasí s prohlídkou','!meet','g'],['Pošlete srovnání e-mailem','email'],['Do konce smlouvy ne','!later']]},
+ spokojeni:{t:'Záchrana: jsou spokojení',ph:'zach',b:['Respektuj to – je to dobře','Nabídni se jako záloha','Kdyby nestíhali nebo zdražili, jsi tu','Požádej o svolení ozvat se později'],
+  ex:'To je skvělé, takovou firmu je dobré si držet. Kdyby se někdy něco změnilo – nestíhali by nebo zdražili – můžu vám nechat kontakt jako zálohu? A nevadilo by, kdybych se ozval třeba na jaře?',
+  tip:'Cíl: neztratit kontakt. Spokojený zákazník konkurence dnes může být tvůj zákazník za rok.',
+  o:[['Ano, ozvi se','!later','g'],['Pošli kontakt e-mailem','email'],['Ne, díky','!no','r']]},
+ nezajem:{t:'Nemáme zájem',ph:'nam',b:['Neber to osobně – je to reflex','Klidně a bez tlaku','Nevysvětluj, ptej se','Jedna otázka: jak to mají teď?'],
+  ex:'Rozumím, nebudu vás přemlouvat. Jen ať vás příště zbytečně neotravuju – jak to teď se zelení kolem areálu řešíte?',
+  tip:'„Nemáme zájem“ v prvních vteřinách většinou znamená „nevím, co chcete“. Klidná otázka často otevře rozhovor.',
+  o:[['Řešíme si to sami','sami'],['Máme jinou firmu','firma'],['Nemáme na to peníze','rozpocet'],['Pořád nemá zájem','konec','r']]},
+ konec:{t:'Slušný konec',ph:'zach',b:['Poděkuj za čas','Nech otevřené dveře','Zeptej se na doporučení','Rozluč se přátelsky'],
+  ex:'Dobře, děkuju, že jste mi věnoval chvilku. Kdyby se to někdy změnilo, rád pomůžu. A nevíte o někom v okolí, komu by se to mohlo hodit?',
+  tip:'Profík pozná, kdy skončit. Slušný konec = dobrá pověst, a ta se mezi firmami šíří.',
+  o:[['Dal doporučení','!ref','g'],['Ukončit hovor','!no','r']]},
+ cas:{t:'Teď nemám čas',ph:'nam',b:['Nezdržuj','Jednou větou, proč voláš','Konkrétní čas, kdy zavoláš','Dvě možnosti na výběr'],
+  ex:'Jasně, nebudu zdržovat. Jen ve zkratce – jde o údržbu zeleně u vašeho areálu. Kdy se vám můžu ozvat na dvě minutky – zítra dopoledne, nebo spíš ve čtvrtek?',
+  tip:'„Ozvu se někdy“ nefunguje. Konkrétní čas je slib, který si pamatujete oba.',
+  o:[['Domluvili jsme čas','!later','g'],['„Tak rychle, o co jde?“','tojsem','g'],['Nemá zájem','nezajem','r']]},
+ email:{t:'Pošlete mi e-mail',ph:'nam',b:['Často je to zdvořilé „ne“','Zjisti, co přesně tam chce mít','Komu a na jaký e-mail','Domluv, kdy zavoláš zpátky'],
+  ex:'Rád pošlu. Ať vám nepošlu něco obecného – jde vám spíš o sečení trávy, nebo o celou údržbu areálu? … A kdy se vám ozvu, až si to projdete – ve středu, nebo v pátek?',
+  tip:'E-mail bez domluveného dalšího hovoru zapadne. Vždycky domluv, kdy zavoláš.',
+  o:[['Mám e-mail i termín','!later','g'],['„Radši se přijeďte podívat“','!meet','g'],['Nechce nic dát','konec','r']]},
+ cena:{t:'Kolik to stojí?',ph:'nam',b:['Dobrý signál – zajímá ho to','Cena podle plochy a počtu sečí','Naslepo číslo neříkej','Pevná cena po prohlídce zdarma'],
+  ex:'Dobrá otázka. Záleží na ploše a na tom, jak často chcete sekat. Nechci vám říct číslo naslepo – přijedu se na 15 minut podívat a dám vám pevnou cenu za seč i za celý rok. Hodí se úterý, nebo čtvrtek?',
+  tip:'Když trvá na čísle, řekni rozpětí – ale hned se vrať k prohlídce.',
+  o:[['Souhlasí s prohlídkou','!meet','g'],['Chce aspoň orientačně','cena2'],['„To bude drahé“','drahe','r'],['Pošlete ceník','email']]},
+ cena2:{t:'Chce orientační cenu',ph:'nam',b:['Řekni rozpětí, ne jedno číslo','Na čem cena závisí: plocha, terén, četnost','Hned zpátky k prohlídce'],
+  ex:'U podobných areálů se to pohybuje zhruba od … do … za jednu seč – podle velikosti a terénu. Přesně vám to řeknu, až to uvidím. Kdy by se vám hodilo, abych se zastavil?',
+  tip:'Rozpětí si připrav předem podle svých cen, ať nezaváháš. Zaváhání u ceny zní nejistě.',
+  o:[['Souhlasí s prohlídkou','!meet','g'],['Rozmyslí si to','rozmysli'],['„To je drahé“','drahe','r']]},
+ drahe:{t:'Je to drahé',ph:'nam',b:['Drahé ve srovnání s čím?','Započítej čas a stroje jejich lidí','Pevná cena = žádná překvapení','Dá se začít menším rozsahem'],
+  ex:'Rozumím, nikdo nechce platit zbytečně. Můžu se zeptat – ve srovnání s čím vám to přijde drahé? … Můžeme začít třeba jen sečením a uvidíte, jestli vám to sedí.',
+  tip:'Nikdy hned neslevuj – sleva bez důvodu říká, že cena nebyla poctivá. Raději uber rozsah.',
+  o:[['Zkusí menší rozsah','zajem','g'],['Porovnává s jinou firmou','firma2'],['Pořád moc drahé','konec','r']]},
+ rozpocet:{t:'Nemáme rozpočet',ph:'nam',b:['Kdy plánují rozpočet na další rok?','Nabídni nacenění dopředu','Ať to mají připravené, až se rozhoduje'],
+  ex:'Chápu. Kdy obvykle plánujete rozpočet na další rok? Můžu vám nabídku připravit dopředu, ať ji máte po ruce, až se bude rozhodovat.',
+  tip:'„Nemáme peníze“ často znamená „teď ne“. Zjisti kdy – a buď tam první.',
+  o:[['Řekl kdy','!later','g'],['Pošlete nabídku','email'],['Nemá zájem','konec','r']]},
+ sef:{t:'Musím to probrat',ph:'nam',b:['Kdo další o tom rozhoduje?','Co bude ten člověk chtít vědět?','Nabídni podklady pro šéfa','Navrhni prohlídku i s ním'],
+  ex:'Jasně, to dává smysl. Kdo další o tom rozhoduje? Můžu vám připravit krátké podklady, nebo se přijet podívat, až tam bude i on – co by vám víc pomohlo?',
+  tip:'Udělej z něj spojence – pomoz mu to šéfovi „prodat“.',
+  o:[['Prohlídka i se šéfem','!meet','g'],['Dal kontakt na šéfa','!contact','g'],['Pošlete podklady','email']]},
+ rozmysli:{t:'Rozmyslím si to',ph:'nam',b:['Zjisti, co ho brzdí','Cena, termín, nebo důvěra?','Odpověz na konkrétní obavu','Domluv, kdy se ozveš'],
+  ex:'Jasně, žádný spěch. Jen ať vím, jak vám pomoct – je to spíš kvůli ceně, nebo jestli jsme ta správná firma?',
+  tip:'„Rozmyslím si to“ skrývá skutečnou námitku. Najdi ji – a teprve na ni odpověz.',
+  o:[['Kvůli ceně','drahe'],['Nezná nás','neznaji'],['Domluvili jsme, kdy zavolám','!later','g']]},
+ neznaji:{t:'Neznáme vás',ph:'nam',b:['Férová otázka – nepřekvapí tě','Fotky před a po','Reference se souhlasem firmy','Prohlídka k ničemu nezavazuje'],
+  ex:'To chápu, je to férová otázka. Pošlu vám fotky před a po z areálů, kde se staráme, a když budete chtít, i kontakt na firmu, která nás zná. A prohlídka vás k ničemu nezavazuje.',
+  tip:'Důkaz od jiných váží víc než tvoje slova. Kontakt na klienta dávej jen s jeho svolením.',
+  o:[['Souhlasí s prohlídkou','!meet','g'],['Poslat fotky e-mailem','email'],['Nemá zájem','konec','r']]},
+ jiny:{t:'Nejsem to já',ph:'uvod',b:['Poděkuj','Kdo má na starost areál a údržbu?','Jméno a přímý kontakt','Smíš se na něj odvolat?'],
+  ex:'Nevadí, děkuju. Kdo to u vás má na starost – areál nebo údržbu? Můžete mi dát jeho jméno a číslo? Řeknu mu, že jsem mluvil s vámi.',
+  tip:'Se jménem příště nevoláš „nějaké firmě“, ale konkrétnímu člověku. To je obrovský rozdíl.',
+  o:[['Dostal jsem kontakt','!contact','g'],['Přepojil mě','open'],['Kontakt nedal','!later']]},
+ schranka:{t:'Nezvedl / schránka',ph:'uvod',b:['Krátce: jméno, firma, proč','Jedna konkrétní věc','Číslo řekni dvakrát a pomalu','Zkus to jindy v jinou hodinu'],
+  ex:'Dobrý den, tady Jiří ze Zahrabrosu. Volám kvůli údržbě zeleně u vašeho areálu. Zkusím se ozvat zítra, případně mi zavolejte na … Ještě jednou: … Děkuju, hezký den.',
+  tip:'Lidé nejčastěji zvedají ráno 8–9 a odpoledne 14–16. Nezvedl? Zkus druhý den v jiný čas.',
+  o:[['Zkusit znovu později','!later']]}};
+// konce hovoru: co říct na rozloučenou a co udělat hned po hovoru
+const SCEND={
+ '!meet':{t:'Schůzka domluvena',c:'g',ex:'Takže v úterý v 10:00 u vás v areálu. Kdyby se cokoli změnilo, klidně volejte. Těším se, na shledanou.',
+  b:['Zopakuj datum, čas a adresu','Zjisti, kdo tě provede, a jeho mobil','Řekni, co bude dál: nabídka do 2 dnů po prohlídce','Poděkuj a ukonči – už nic neprodávej','Hned po hovoru pošli SMS nebo e-mail s potvrzením']},
+ '!later':{t:'Ozvat se později',c:'y',ex:'Výborně, takže se ozvu ve čtvrtek dopoledne. Děkuju a hezký den.',
+  b:['Zopakuj, kdy přesně zavoláš','Ověř číslo a nejlepší čas','Pošli krátký e-mail, ať si tě pamatuje','Zapiš termín – a dodrž ho']},
+ '!contact':{t:'Mám kontakt',c:'g',ex:'Moc děkuju za pomoc, ozvu se mu. Hezký den.',
+  b:['Poděkuj za pomoc','Zavolej co nejdřív – dnes nebo zítra','Začni: „Doporučil mi vás pan / paní…“','Zapiš si jméno a číslo']},
+ '!ref':{t:'Mám doporučení',c:'g',ex:'To je od vás moc milé, děkuju. Můžu se na vás při hovoru odvolat?',
+  b:['Poděkuj – doporučení je zlato','Zeptej se, jestli se na něj smíš odvolat','Zavolej do 2 dnů','Zapiš si jméno a číslo']},
+ '!no':{t:'Nemá zájem',c:'r',ex:'Děkuju za váš čas a přeju hezký den.',
+  b:['Rozluč se přátelsky – bez ironie','Zapiš si důvod, příště se bude hodit','Za 6–12 měsíců to zkus znovu','Každé „ne“ tě posouvá blíž k „ano“']}};
+const SCQ=[['cena','Cena?'],['email','Pošlete e-mail'],['cas','Nemám čas'],['sef','Šéf rozhoduje'],['firma','Máme firmu'],['nezajem','Nemáme zájem']];
+let sc={p:['open'],prep:LS.get('jiri-sc-prep')!==false};
+const scList=a=>`<ul class="scb">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function scPrepHTML(){return `<section class="zbox scprep"><button class="scpt" data-sc="prep" aria-expanded="${sc.prep}"><span>Tahák před hovorem</span><i aria-hidden="true">${DOWN}</i></button>${sc.prep?`<div class="scpg">
+ <div><h3>Kdo jsem</h3>${scList(['Jiří, Zahrabros – místní firma','Údržba zeleně a sečení areálů firem'])}</div>
+ <div><h3>Co chci</h3>${scList(['Neprodávat po telefonu – jen domluvit prohlídku zdarma (15 min)','Nebo aspoň termín, kdy zavolat znovu'])}</div>
+ <div><h3>Proč my</h3>${scList(['Pevná cena za seč i za rok','Jedna firma na všechno','Spolehlivě a bez připomínání'])}</div>
+ <div><h3>Jak znít profi</h3>${scList(['Mluv pomalu a usmívej se','Víc se ptej, než mluvíš','Nečti text – mluv vlastními slovy','Nikdy se nehádej','Na konci vždy domluv další krok'])}</div></div>`:''}</section>`}
+function scHTML(){const cur=sc.p[sc.p.length-1],crumbs=sc.p.map(id=>SC[id]?SC[id].t:SCEND[id].t).join(' › ');
+ const foot=`<div class="zasn"><button class="zbtn" data-sc="back"${sc.p.length<2?' disabled':''}>Zpět</button><button class="zbtn" data-sc="reset">Nový hovor</button></div>`;
+ if(cur[0]==='!'){const e=SCEND[cur];return `<p class="zcrumb">${esc(crumbs)}</p><section class="zstep scend"><span class="scph ${e.c}">Konec hovoru</span><h2>${esc(e.t)}</h2>
+  <blockquote class="zsay">„${esc(e.ex)}“</blockquote><h3 class="sch">Co udělat</h3>${scList(e.b)}
+  <button class="zbtn pri" data-go="podnikatel-zahrabros-crm">Zapsat do CRM</button></section>${foot}`}
+ const s=SC[cur],q=SCQ.filter(([id])=>id!==cur);
+ return `${cur==='open'?scPrepHTML():''}${sc.p.length>1?`<p class="zcrumb">${esc(crumbs)}</p>`:''}<section class="zstep"><span class="scph ${s.ph}">${SCPH[s.ph]}</span><h2>${esc(s.t)}</h2>
+ <h3 class="sch">Řekni v bodech</h3>${scList(s.b)}<details class="scex"><summary>Ukázka, jak to říct</summary><blockquote class="zsay">„${esc(s.ex)}“</blockquote></details>
+ <p class="zwhy"><b>Tip:</b> ${esc(s.tip)}</p></section>
+ <h3 class="sch scq">Klient řekl</h3><div class="zopts">${s.o.map(([l,g,c])=>`<button class="zopt${c?' '+c:''}${g[0]==='!'?' end':''}" data-scgo="${g}">${esc(l)}</button>`).join('')}</div>
+ ${cur!=='open'?`<h3 class="sch scq">Kdykoli během hovoru</h3><div class="scqk">${q.map(([id,l])=>`<button data-scgo="${id}">${esc(l)}</button>`).join('')}</div>`:''}${foot}`}
+function renderSc(){const w=document.getElementById('scw');if(w)w.innerHTML='<div class="zhd"><h2>Sales Call</h2></div>'+scHTML()}
+function scClick(e){const t=e.target,g=t.closest('[data-scgo]');if(g){sc.p.push(g.dataset.scgo);renderSc();window.scrollTo(0,0);return true}
+ const a=t.closest('[data-sc]');if(!a)return false;const k=a.dataset.sc;
+ if(k==='prep'){sc.prep=!sc.prep;LS.set('jiri-sc-prep',sc.prep);renderSc()}else if(k==='back'&&sc.p.length>1){sc.p.pop();renderSc();window.scrollTo(0,0)}else if(k==='reset'){sc.p=['open'];renderSc();window.scrollTo(0,0)}return true}
 const zHeroHTML=()=>`<section class="wrap zhero"><div class="zlogo"><img src="${ZLOGO}" alt="Zahrabros" width="360" height="378"></div><p>Údržba zeleně a areálů</p></section>`;
 
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
  const pills=key==='nepodnikatel'?pillsHTML(NP,'nepodnikatel'):pillsHTML(PP,'podnikatel');
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
-function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',bp=h==='nepodnikatel-finance-banky',zh=h==='podnikatel-zahrabros',zc=h==='podnikatel-zahrabros-crm',z=zh||zc,slim=fin||kp||ap||bp||z;
- app.innerHTML=`<main class="world ${z?'w-z':'w-n'}"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${bp?bkHTML():''}${zh?zHeroHTML():''}${zc?zbHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
- document.body.style.background=z?getComputedStyle(app.firstElementChild).getPropertyValue('--bg'):'var(--n-bg)';if(zc)renderZb();if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}if(ap)renderAuto();if(bp){bkMsg=null;renderBank()}}
+function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',bp=h==='nepodnikatel-finance-banky',zh=h==='podnikatel-zahrabros',zc=h==='podnikatel-zahrabros-crm',sp=h==='podnikatel-zahrabros-sales',z=zh||zc||sp,slim=fin||kp||ap||bp||z;
+ app.innerHTML=`<main class="world ${z?'w-z':'w-n'}"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${bp?bkHTML():''}${zh?zHeroHTML():''}${zc?zbHTML():''}${sp?'<div class="scw" id="scw"></div>':''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+ document.body.style.background=z?getComputedStyle(app.firstElementChild).getPropertyValue('--bg'):'var(--n-bg)';if(zc)renderZb();if(sp)renderSc();if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}if(ap)renderAuto();if(bp){bkMsg=null;renderBank()}}
 
 function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
 function cur(){const h=location.hash.slice(1);return h==='podnikatel'?'p':h==='nepodnikatel'?'n':null}
@@ -1607,6 +1758,7 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
  const krr=e.target.closest('[data-kr]');if(krr){const[c,d]=krr.dataset.kr.split('|');krUi.r[c]=d;saveUi();krr.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===krr));drawChart(c);loadKr(false);return}
  const chh=e.target.closest('[data-ch]');if(chh){const c=chh.dataset.ch;krUi.h[c]=!krUi.h[c];saveUi();document.getElementById('hl-'+c).hidden=!krUi.h[c];chh.setAttribute('aria-expanded',!!krUi.h[c]);return}
  const nf=e.target.closest('[data-nf]');if(nf){newsUi.f=nf.dataset.nf;LS.set('jiri-news-ui',newsUi);document.querySelectorAll('[data-nf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.nf===newsUi.f));renderNews();document.getElementById('nlist').scrollTop=0;return}
+ if(e.target.closest('#scw')&&scClick(e))return;
  if(e.target.closest('#zw,#znav')&&zClick(e))return;
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)route();return}
  const a=e.target.closest('[data-add]');if(a){openSheet(a.dataset.add);return}
