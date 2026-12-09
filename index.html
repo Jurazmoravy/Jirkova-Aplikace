@@ -725,6 +725,8 @@ textarea.txin2{min-height:64px;resize:vertical}
 .txpay{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.txr small{color:var(--mut);font-weight:500}
 .txgo{margin:0 0 10px}.txfun{text-align:center;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 14%,var(--card,#fff)),var(--card,#fff));border-color:var(--acc)}.txfunl{margin:4px 0 0;color:var(--mut);font-size:14px}.txfunv{margin:2px 0 4px;font-size:34px;font-weight:800;letter-spacing:-.02em}.txfuns{margin:0;font-size:13px;color:var(--mut)}.txfung{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.txfung div{padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.txfung b{display:block;font-size:17px}.txfung span{font-size:12.5px;color:var(--mut)}
 .lock .fidb{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
+.setc h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.setc .txck{background:rgba(255,255,255,.55)}.setc .txck small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.setp{margin:0 0 8px;font-size:14.5px;color:var(--ink)}.setp+.setp{color:var(--mut);font-size:13.5px}.setb{width:100%;margin-top:6px}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
 const HEAD=document.head.innerHTML.split('<style')[0];
@@ -789,7 +791,7 @@ async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){ent
  }finally{busy=false}}
 async function pinOk(e){if(await hashPin(e,pinRec.s)!==pinRec.h)return false;LS.del(WK);curPin=e;await bankOnPin(e,false);await zbOnPin(e,false);await txOnPin(e,false);open();return true}
 /* ---------- Face ID (passkey + PRF: PIN je zašifrovaný klíčem, který vydá jen Face ID) ---------- */
-const FK='jiri-fid';let curPin=null,fidAsked=false;
+const FK='jiri-fid';let curPin=null,fidAsked=false,fidTouch=false;
 const ub64=x=>unb64(x);
 const fidRec=()=>{const r=LS.get(FK);return r&&pinRec&&r.h===pinRec.h&&r.c?r:null};
 async function fidKey(sec){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',sec),'AES-GCM',false,['encrypt','decrypt'])}
@@ -805,8 +807,8 @@ async function fidEnable(){if(!curPin||!pinRec)throw new Error('pin');if(!window
  if(ex.enabled===false)throw new Error('noprf');
  LS.set(FK+'-p',r);let sec;try{sec=await fidGet(r)}catch(err){if(err&&err.name==='NotAllowedError')throw new Error('again');throw err}
  if(!sec)throw new Error('noprf');return fidWrap(r,sec)}
-async function fidUnlock(auto){const r=fidRec();if(!r||busy||unlocked||mode!=='enter')return;if(auto){if(fidAsked)return;fidAsked=true}busy=true;let ok=false;
- try{const w=LS.get(WK)||{f:0,u:0};const sec=await fidGet(r);if(sec){const pin=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(r.iv)},await fidKey(sec),ub64(r.c)));busy=false;ok=await pinOk(pin)}}catch(_){}
+async function fidUnlock(auto){const r=fidRec();if(!r||busy||unlocked||mode!=='enter')return;if(auto){if(fidAsked)return;fidAsked=true}busy=true;let ok=false;const t0=Date.now();
+ try{const sec=await fidGet(r);if(sec){const pin=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(r.iv)},await fidKey(sec),ub64(r.c)));busy=false;ok=await pinOk(pin)}}catch(err){if(auto&&err&&err.name==='NotAllowedError'&&Date.now()-t0<1500)fidTouch=true}
  finally{busy=false}if(!ok&&!unlocked&&!auto)say('Face ID se nepovedlo. Zadej PIN.')}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.fid||!unlocked)return;
  if(!t.checked){LS.del(FK);LS.del(FK+'-p');toast('Face ID vypnuto');return}
@@ -838,7 +840,8 @@ function rowHTML(s,i){const k=s.kind;
 const NP=[
  {id:'finance',name:'Finance',ic:'<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5.2c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6.5"/><path d="M5 11.7v5.2c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-5.2"/>'},
  {id:'rodina',name:'Rodina',ic:'<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 9.8V19h11V9.8"/><path d="M10 19v-4.5h4V19"/>'},
- {id:'skola',name:'Škola',ic:'<path d="M4 5.6c2.6-1 5.4-.9 8 .6 2.6-1.5 5.4-1.6 8-.6v13c-2.6-1-5.4-.9-8 .6-2.6-1.5-5.4-1.6-8-.6z"/><path d="M12 6.2v13.4"/>'}];
+ {id:'skola',name:'Škola',ic:'<path d="M4 5.6c2.6-1 5.4-.9 8 .6 2.6-1.5 5.4-1.6 8-.6v13c-2.6-1-5.4-.9-8 .6-2.6-1.5-5.4-1.6-8-.6z"/><path d="M12 6.2v13.4"/>'},
+ {id:'nastaveni',name:'Nastavení',ic:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'}];
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 NP.find(x=>x.id==='finance').kids=[
  {id:'krypto',name:'Kryptoměny',ic:'<circle cx="12" cy="12" r="8.5"/><path d="M10 7.2v9.6M12.6 7.2v1.3M12.6 15.5v1.3M8.8 8.5h4.4a1.9 1.9 0 0 1 0 3.8H8.8h5a1.9 1.9 0 0 1 0 3.7H8.8"/>'},
@@ -1054,6 +1057,10 @@ function auCalc(){const F=au.fuel,fk=sumk(F),fl=F.reduce((m,x)=>m+(+x.l||0),0),d
  const kms=au.fuel.concat(au.serv).filter(x=>x.km>0).sort((a,b)=>a.km-b.km);
  const drove=kms.length>1?kms[kms.length-1].km-kms[0].km:0;
  return{fk,fl,nk,cons:nk?nl/nk*100:0,ppl:fl?fk/fl:0,pkm:nk?nkc/nk:0,sk,dk,buy,total:buy+fk+sk+dk,run:fk+sk+dk,drove,from:kms.map(x=>x.d).sort()[0]||'',last:kms.length?kms[kms.length-1]:null}}
+const setHTML=()=>`<section class="kw wrap" aria-label="Nastavení"><div class="kc setc"><h3>Zabezpečení</h3>
+ <label class="txck"><input type="checkbox" data-fid="1"${fidRec()?' checked':''}><span><b>Odemykat přes Face ID</b><small>Při otevření aplikace se obličej naskenuje sám. PIN zůstává jako záloha.</small></span></label></div>
+ <div class="kc setc"><h3>Záloha dat celé aplikace</h3><p class="setp">Poslední záloha: <b>${bkpAgo(+LS.get('jiri-bkp-ts')||0)}</b></p><p class="setp">Záloha obsahuje úplně všechno – úkoly, auto, krypto, banku, Zahrabros i doklady OSVČ s fotkami. Ukládá se na iCloud Drive, jednou denně ti ji aplikace sama připomene.</p>
+  <button type="button" class="btn pri setb" data-bkp="open">Zálohovat na iCloud / obnovit</button></div></section>`;
 const autoHTML=()=>`<section class="kw wrap" id="aw" aria-label="Výdaje za auto"></section>`;
 function auPanel(id,sub,right,stats,btn,rows,empty){const open=!!auUi.o[id];
  return `<section class="news cpan${open?'':' closed'}" id="ap-${id}" aria-label="${AU_NM[id]}"><div class="nh"><button class="ntog" data-ap="${id}" aria-expanded="${open}" aria-controls="apb-${id}"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true">${AU_IC[id]}</svg></span><span class="cm"><span class="cn an1">${AU_NM[id]}</span><span class="ar2"><span class="cq">${sub}</span><span class="cval">${right}</span></span></span><span class="chev">${DOWN}</span></button></div>
@@ -2153,8 +2160,7 @@ ${txFirst?`<p class="zhint txgo">Začátek podnikání, studium a brigády vypln
   <label class="fl" for="txpa">Paušální výdaje</label><select class="txin2" id="txpa" data-xs="pa">${TXPA.map(([v,l])=>`<option value="${v}"${+tx.s.pa===v?' selected':''}>${l}</option>`).join('')}</select>
   <label class="fl" for="txsl">Sleva na poplatníka (Kč za rok)</label><input class="txin2" id="txsl" data-xs="sl" inputmode="numeric" value="${esc(tx.s.sl)}">
   <h3>Záloha</h3><p class="zhint">Doklady jsou jen v tomhle telefonu. Občas si ulož zálohu (např. do Souborů nebo na iCloud Drive).</p>
-  <div class="txrow"><button type="button" class="zbtn" data-xa="bak">Uložit zálohu</button><button type="button" class="zbtn" data-xa="res">Obnovit ze zálohy</button></div>
-  <h3>Face ID</h3><label class="txck"><input type="checkbox" data-fid="1"${fidRec()?' checked':''}><span><b>Odemykat aplikaci přes Face ID</b> – PIN zůstává jako záloha, kdyby obličej nešel.</span></label></div>
+  <div class="txrow"><button type="button" class="zbtn" data-xa="bak">Uložit zálohu</button><button type="button" class="zbtn" data-xa="res">Obnovit ze zálohy</button></div></div>
  ${txFun(S,J,T)}`}
 function txFun(S,J,T){const tot=Math.round(S.p+(+J.a||0)+(+J.b||0));if(!tot)return'';const days=Math.max(1,Math.round((Math.min(Date.now(),new Date(txY,11,31,23,59).getTime())-new Date(txY,T.m0-1,1).getTime())/864e5)),mo=Math.max(1,Math.min(T.mo,new Date().getFullYear()===txY?new Date().getMonth()+2-T.m0:T.mo));
  return`<div class="zbox txfun"><h3>🎉 Fun fact</h3><p class="txfunl">Za rok ${txY} ti celkem přišlo</p><p class="txfunv">${txK(tot)}</p>
@@ -2330,8 +2336,8 @@ function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='p
  const pills=key==='nepodnikatel'?pillsHTML(NP,'nepodnikatel'):pillsHTML(PP,'podnikatel');
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
  document.body.style.background=`var(--${key==='podnikatel'?'p':'n'}-bg)`}
-function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',bp=h==='nepodnikatel-finance-banky',zh=h==='podnikatel-zahrabros',zc=h==='podnikatel-zahrabros-crm',sp=h==='podnikatel-zahrabros-sales',oh=h==='podnikatel-osvc',od=h==='podnikatel-osvc-dane',z=zh||zc||sp||oh||od,slim=fin||kp||ap||bp||z;
- app.innerHTML=`<main class="world ${z?'w-z':'w-n'}"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${bp?bkHTML():''}${zh?zHeroHTML():''}${zc?zbHTML():''}${sp?'<div class="scw" id="scw"></div>':''}${oh?txHeroHTML():''}${od?txPageHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
+function subpage(p,h){const x=p.x,fin=h==='nepodnikatel-finance',kp=h==='nepodnikatel-finance-krypto',ap=h==='nepodnikatel-finance-auto',bp=h==='nepodnikatel-finance-banky',zh=h==='podnikatel-zahrabros',zc=h==='podnikatel-zahrabros-crm',sp=h==='podnikatel-zahrabros-sales',oh=h==='podnikatel-osvc',stp=h==='nepodnikatel-nastaveni',od=h==='podnikatel-osvc-dane',z=zh||zc||sp||oh||od,slim=fin||kp||ap||bp||z;
+ app.innerHTML=`<main class="world ${z?'w-z':'w-n'}"><header class="top${slim?' slim':''}"><div class="wrap"><button class="back" data-go="${p.back}" aria-label="Zpět">${BACK}</button>${slim?`<h1 class="vh">${x.name}</h1>`:`<div class="hic"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ic}</svg></div><h1>${x.name}</h1>`}</div></header>${fin?newsHTML():''}${kp?kryptoHTML():''}${ap?autoHTML():''}${bp?bkHTML():''}${zh?zHeroHTML():''}${zc?zbHTML():''}${sp?'<div class="scw" id="scw"></div>':''}${oh?txHeroHTML():''}${od?txPageHTML():''}${stp?setHTML():''}${x.kids?pillsHTML(x.kids,h):''}</main>`;
  document.body.style.background=z?getComputedStyle(app.firstElementChild).getPropertyValue('--bg'):'var(--n-bg)';if(zc)renderZb();if(sp)renderSc();if(od)renderTx();if(fin){renderNews();loadNews(false)}if(kp){krMsg=null;renderKrypto();loadKr(false)}if(ap)renderAuto();if(bp){bkMsg=null;renderBank()}}
 
 function route(){closeSheet();if(newsFull)setFull(false);if(!unlocked){lockView();return}const h=location.hash.slice(1);const sp=PG[h];if(h==='podnikatel'||h==='nepodnikatel')world(h);else if(sp)subpage(sp,h);else home();window.scrollTo(0,0)}
@@ -2439,6 +2445,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 window.addEventListener('hashchange',route);
 route();if(!unlocked&&mode==='enter')setTimeout(()=>fidUnlock(true),400);
+addEventListener('pageshow',e=>{if(e.persisted&&!unlocked){fidAsked=false;setTimeout(()=>fidUnlock(true),300)}});
+app.addEventListener('pointerup',e=>{if(!fidTouch||unlocked||mode!=='enter'||e.target.closest('[data-k],[data-lk]'))return;fidTouch=false;fidUnlock(false)});
 if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
 }
 </script></body></html>
