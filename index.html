@@ -709,6 +709,19 @@ textarea.txin2{min-height:64px;resize:vertical}
 .txck{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:8px 0 2px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.35;cursor:pointer}
 .txck input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
 .txsteps{margin:10px 0 0;padding-left:20px;line-height:1.45;font-size:15px}.txsteps li{margin:0 0 8px}
+/* záloha */
+.bkpbtn{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#1b4d13;font:inherit;font-size:14px;font-weight:750;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.bkpbtn svg,.bkpbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bkpbar{position:fixed;z-index:45;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:18px;background:#fff;color:#131a13;border:1px solid #dfe8d8;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.bkpi{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e5f2da;color:#24661a}
+.bkpt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.bkpt b{font-size:15px}.bkpt small{font-size:12.5px;color:#5f6e62}
+.bkpgo{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#24661a;color:#fff;font:inherit;font-weight:750;font-size:15px;cursor:pointer}
+.bkpx{flex:none;width:36px;height:40px;border:0;background:none;color:#5f6e62;font-size:24px;line-height:1;cursor:pointer}
+.bkpol{margin:6px 0 10px;padding-left:20px;line-height:1.5}.bkpp{color:var(--mut)}
+.bkph{margin-top:22px}
+.bkpres{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px}
+.sheet:has(#bkpfile){background:#fff;color:#131a13;--mut:#5f6e62}
+[data-bkp="now"].ready{background:#7cb342;color:#0c1a0a}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
 const HEAD=document.head.innerHTML.split('<style')[0];
@@ -770,8 +783,8 @@ async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){ent
    else{codeFails++;dots(true);if(r.error==='expired'||r.error==='bad'||codeFails>=5){setTok(null);mode='reset';codeFails=0;msg=r.error==='expired'?'Kód vypršel. Pošli si nový.':'Příliš mnoho špatných pokusů. Pošli si nový kód.';lockView()}else say(r.error==='network'?'Nepodařilo se spojit se serverem. Jsi připojený k internetu?':'Kód nesedí. Zkus to znovu.')}}
   else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);await bankOnPin(e,false);await zbOnPin(e,false);await txOnPin(e,false);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
  }finally{busy=false}}
-function open(){unlocked=true;msg='';mode='enter';route()}
-function lock(){if(!pinRec)return;unlocked=false;bankForget();zbForget();txForget();mode='enter';entry='';msg='';closeSheet();route()}
+function open(){unlocked=true;msg='';mode='enter';route();setTimeout(bkpDaily,1500)}
+function lock(){if(!pinRec)return;unlocked=false;bankForget();zbForget();txForget();bkpForget();mode='enter';entry='';msg='';closeSheet();route()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>(document.getElementById('scw')?900000:60000))lock();else if(unlocked&&document.getElementById('nlist'))loadNews(false);else if(unlocked&&document.getElementById('kw'))loadKr(false)});
 
 /* ---------- Obrázky ---------- */
@@ -785,7 +798,7 @@ function teaser(w){const c=w.secs.filter(s=>s.kind==='check').flatMap(s=>s.items
 function home(){app.innerHTML=`<main class="home">
  <button class="door p" data-go="podnikatel">${svgP}<span class="tx"><h2>${esc(state.p.name)}</h2><p class="sub">${esc(teaser(state.p))}</p></span><span class="go" aria-hidden="true">→</span></button>
  <button class="door n" data-go="nepodnikatel">${svgN}<span class="tx"><h2>${esc(state.n.name)}</h2><p class="sub">${esc(teaser(state.n))}</p></span><span class="go" aria-hidden="true">→</span></button>
- <span class="pick">Kterého Jiřího otevřeš?</span></main>`;document.body.style.background='var(--p-bg)'}
+ <span class="pick">Kterého Jiřího otevřeš?</span><button type="button" class="bkpbtn" data-bkp="open">${BKP_IC}<span>Záloha</span></button></main>`;document.body.style.background='var(--p-bg)'}
 
 function rowHTML(s,i){const k=s.kind;
  if(k==='check')return `<button class="row${i.d?' done':''}" data-s="${s.id}" data-i="${i.id}"><span class="ck" data-tick="1">${i.d?'✓':''}</span><span class="m"><span class="t">${esc(i.t)}</span>${i.n?`<span class="n">${esc(i.n)}</span>`:''}</span></button>`;
@@ -2206,6 +2219,65 @@ document.addEventListener('change',e=>{if(!unlocked||!tx)return;const t=e.target
 document.addEventListener('input',e=>{if(!unlocked||!tx)return;const t=e.target;if(t.id==='txq'){txS=t.value;const p=t.selectionStart;renderTx().then(()=>{const q=document.getElementById('txq');if(q){q.focus();q.setSelectionRange(p,p)}});return}
  if(t.dataset&&t.dataset.xk&&txE){txE.r[t.dataset.xk]=t.value;txE.touch.add(t.dataset.xk);if(t.id==='txa'){const w=document.getElementById('txw');if(w)w.hidden=!(txE.r.t==='v'&&Math.abs(pAmt(t.value))>80000)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.txvw');if(o)o.querySelector('[data-v="x"]').click()}});
+/* ---------- Záloha celé aplikace (do iCloudu přes „Uložit do Souborů“) ---------- */
+// Web aplikace v iPhonu nemůže sama nic zapisovat na iCloud. Proto jednou za 24 hodin po odemknutí
+// připraví zálohu a ukáže lištu – jedno klepnutí ji otevře v nabídce Sdílet → Uložit do Souborů → iCloud Drive.
+const BKP_LS=['jiri-zivot','jiri-auto','jiri-auto-ui','jiri-krypto','jiri-krypto-hist','jiri-krypto-ui','jiri-bank-ui','jiri-zb-ui','jiri-zb-bak','jiri-sc-prep'];
+const BKP_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 15.5v-5M9.8 12.6 12 10.4l2.2 2.2"/></svg>';
+let bkpFile=null,bkpRun=null;
+const bkpAgo=t=>{if(!t)return'zatím žádná';const d=Math.floor((Date.now()-t)/864e5);return`${dt(t)}${d<1?' (dnes)':d===1?' (včera)':` (před ${d} dny)`}`};
+async function bkpBad(){await bkLoad();await zbLoad();await txLoad();return bkBad||zbBad||txBad||!txIK}
+async function bkpBuild(){const en=new TextEncoder(),J={app:'jiri-zaloha',v:1,d:today(),ts:Date.now(),ls:{}};
+ for(const k of BKP_LS){const v=LS.get(k);if(v!==null)J.ls[k]=v}
+ if(!J.ls['jiri-zivot'])J.ls['jiri-zivot']=state;
+ if(await bkpBad())throw'bad';
+ J.bank=bk;J.zb=zb;J.tx={d:tx.d,s:tx.s};J.txf={};const F=await txFiles(tx.d);for(const f of F){f.n='osvc/'+f.n;J.txf[f.r.id]=f.n}
+ const z=txZip([{n:'zaloha.json',u:en.encode(JSON.stringify(J))},...F]);
+ return new File([z],`Jiri-zaloha-${today()}.zip`,{type:'application/zip'})}
+function bkpPrep(){if(!bkpRun)bkpRun=bkpBuild().then(f=>{bkpFile=f;return f}).finally(()=>{bkpRun=null});return bkpRun}
+async function bkpShare(){if(!bkpFile)return false;const f=bkpFile;let ok=false;
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});ok=true}catch(e){if(e&&e.name==='AbortError')return false}}
+ if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);ok=true}
+ LS.set('jiri-bkp-ts',Date.now());LS.del('jiri-bkp-snz');bkpFile=null;document.querySelectorAll('.bkpbar').forEach(b=>b.remove());toast('Záloha uložena');return true}
+async function bkpDaily(){if(!unlocked||document.querySelector('.bkpbar'))return;const ts=+LS.get('jiri-bkp-ts')||0,sn=+LS.get('jiri-bkp-snz')||0;
+ if(Date.now()-ts<864e5||Date.now()<sn)return;try{await bkpPrep()}catch(_){return}if(!unlocked||document.querySelector('.bkpbar'))return;
+ const b=document.createElement('div');b.className='bkpbar';b.setAttribute('role','status');
+ b.innerHTML=`<span class="bkpi">${BKP_IC}</span><span class="bkpt"><b>Denní záloha je připravená</b><small>Ulož ji na iCloud – pak o nic nepřijdeš.</small></span><button type="button" class="bkpgo" data-bkp="save">Uložit</button><button type="button" class="bkpx" data-bkp="later" aria-label="Teď ne">×</button>`;
+ document.body.appendChild(b)}
+function bkpForget(){bkpFile=null;document.querySelectorAll('.bkpbar').forEach(b=>b.remove())}
+function bkpSheet(){const el=mkSheet(`<h4>Záloha na iCloud</h4><p>Poslední záloha: <b>${bkpAgo(+LS.get('jiri-bkp-ts')||0)}</b></p>
+ <p class="bkpp">Záloha obsahuje všechno: úkoly, auto, krypto, banku, CRM Zahrabros i doklady OSVČ s fotkami. Jednou denně ti ji aplikace po odemknutí sama připraví.</p>
+ <ol class="bkpol"><li>Klepni na <b>Uložit na iCloud</b>.</li><li>V nabídce vyber <b>Uložit do Souborů</b>.</li><li>Vyber <b>iCloud Drive</b> (třeba složku „Jiří zálohy“) a klepni na <b>Uložit</b>. Příště si iPhone složku pamatuje.</li></ol>
+ <div class="err" id="bkp-m" role="status"></div>
+ <div class="acts"><button type="button" class="btn" id="f-x">Zavřít</button><button type="button" class="btn pri" data-bkp="now">Uložit na iCloud</button></div>
+ <h4 class="bkph">Obnovit ze zálohy</h4><p class="bkpp">Když zapomeneš PIN nebo budeš mít nový telefon: nastav PIN, otevři tohle okno a vyber poslední zálohu z iCloud Drive. Data v aplikaci se nahradí daty ze zálohy.</p>
+ <label class="btn bkpres" for="bkpfile">Vybrat zálohu z iCloudu</label><input type="file" id="bkpfile" class="txin" accept=".zip,application/zip">`);return el}
+async function bkpNow(btn){const m=document.getElementById('bkp-m');
+ btn.disabled=true;btn.textContent='Připravuji…';if(m)m.textContent='';
+ try{bkpFile=null;await bkpPrep()}catch(_){btn.disabled=false;btn.textContent='Uložit na iCloud';if(m)m.textContent='Některá data teď nejdou odemknout (třeba po obnovení PINu). Nejdřív obnov poslední zálohu.';return}
+ btn.disabled=false;btn.textContent='Připraveno – klepni a ulož';btn.classList.add('ready')}
+async function bkpRestore(f){if(!f)return;let Z,J;
+ try{Z=txUnzip(new Uint8Array(await f.arrayBuffer()));J=JSON.parse(new TextDecoder().decode(Z['zaloha.json']||new Uint8Array()));if(J.app!=='jiri-zaloha')throw'x'}catch(_){toast('Tohle není záloha aplikace');return}
+ if(!confirm(`Obnovit zálohu z ${dd(J.d)}? Všechna současná data v aplikaci se nahradí daty ze zálohy.`))return;
+ const end=txBusy('Obnovuji zálohu…');
+ try{for(const k of BKP_LS){const v=J.ls&&J.ls[k];if(v===undefined)continue;if(k==='jiri-zivot'&&!valid(v))continue;LS.set(k,v)}
+  if(J.bank&&typeof J.bank==='object'){bk=J.bank;bkBad=false;if(!Array.isArray(bk.tx))bk.tx=[];await bkSave()}
+  if(J.zb&&typeof J.zb==='object'){zb=J.zb;zbBad=false;if(!Array.isArray(zb.f))zb.f=[];await zbSave()}
+  if(J.tx&&Array.isArray(J.tx.d)){tx=null;txBad=false;txIK=null;LS.del('jiri-tx');for(const st of['f','t'])await txIdb(st,'readwrite',s=>s.clear());await txLoad();
+   tx.s=Object.assign(tx.s,J.tx.s||{});tx.d=[];
+   for(const r of J.tx.d){if(!r||typeof r.id!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.dt)||!(+r.a>0))continue;
+    const rec={id:r.id.slice(0,40),t:r.t==='p'?'p':'v',a:+r.a,dt:r.dt,p:String(r.p||'').slice(0,200),n:String(r.n||'').slice(0,60),k:String(r.k||'Ostatní výdaje').slice(0,60),pm:TXM.includes(r.pm)?r.pm:'Kartou',no:String(r.no||'').slice(0,1000),img:'',c:+r.c||Date.now(),u:+r.u||Date.now()};
+    const u=J.txf&&J.txf[r.id]&&Z[J.txf[r.id]];if(u&&(r.img==='jpg'||r.img==='pdf')){const b=new Blob([u],{type:r.img==='pdf'?'application/pdf':'image/jpeg'});await txPut('f',rec.id,b);rec.img=r.img;
+     if(r.img==='jpg')try{await txPut('t',rec.id,await txThumb(await txImgLoad(b)))}catch(_){}}
+    tx.d.push(rec)}
+   await txSave()}
+  LS.set('jiri-bkp-ts',+J.ts||Date.now())}
+ catch(_){end();toast('Obnovení se nepovedlo');return}
+ end();closeSheet();toast('Záloha obnovena');setTimeout(()=>location.reload(),900)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bkp]');if(!b||!unlocked)return;e.preventDefault();const k=b.dataset.bkp;
+ if(k==='open')bkpSheet();else if(k==='save')bkpShare();else if(k==='later'){LS.set('jiri-bkp-snz',Date.now()+6*36e5);bkpForget()}
+ else if(k==='now'){if(b.classList.contains('ready')){bkpShare().then(ok=>{if(ok)closeSheet()})}else bkpNow(b)}});
+document.addEventListener('change',e=>{if(e.target.id==='bkpfile'&&unlocked){const f=e.target.files&&e.target.files[0];e.target.value='';bkpRestore(f)}});
 function world(key){const w=state[key==='podnikatel'?'p':'n'];const cls=key==='podnikatel'?'w-p':'w-n';
  const pills=key==='nepodnikatel'?pillsHTML(NP,'nepodnikatel'):pillsHTML(PP,'podnikatel');
  app.innerHTML=`<main class="world ${cls}"><header class="top"><div class="wrap"><button class="back" data-go="" aria-label="Zpět">${BACK}</button><h1>${esc(w.name)}</h1></div></header>${pills}</main>`;
