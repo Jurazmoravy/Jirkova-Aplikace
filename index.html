@@ -706,6 +706,9 @@ textarea.txin2{min-height:64px;resize:vertical}
 .txspin{display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid var(--zl);border-top-color:var(--acc);animation:txsp .8s linear infinite}
 @keyframes txsp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.txspin{animation-duration:2.4s}}
+.txck{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:8px 0 2px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.35;cursor:pointer}
+.txck input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
+.txsteps{margin:10px 0 0;padding-left:20px;line-height:1.45;font-size:15px}.txsteps li{margin:0 0 8px}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
 const HEAD=document.head.innerHTML.split('<style')[0];
@@ -1992,9 +1995,7 @@ const txYr=r=>+r.dt.slice(0,4);
 function txSum(y){const D=tx.d.filter(r=>txYr(r)===y),S={p:0,v:0,m:Array.from({length:12},()=>({p:0,v:0})),k:{},n:D.length};
  for(const r of D){const m=+r.dt.slice(5,7)-1;S[r.t]+=r.a;S.m[m][r.t]+=r.a;if(r.t==='v')S.k[r.k]=(S.k[r.k]||0)+r.a}
  S.p=Math.round(S.p*100)/100;S.v=Math.round(S.v*100)/100;return S}
-function txTax(S){const pa=+tx.s.pa||60,cap=pa*20000,pau=Math.min(S.p*pa/100,cap),use=pau>=S.v?'p':'s',ex=use==='p'?pau:S.v,base=Math.max(0,S.p-ex),
- zd=Math.floor(base/100)*100,dan=Math.round(zd*.15),sl=Math.max(0,+tx.s.sl||0),k=Math.max(0,dan-sl),vz=base/2;
- return{pa,cap,pau:Math.round(pau*100)/100,use,ex:Math.round(ex*100)/100,base:Math.round(base*100)/100,zd,dan,sl,k,sp:Math.round(vz*.292),zp:Math.round(vz*.135)}}
+
 const txYears=()=>{const s=new Set([new Date().getFullYear(),txY]);for(const r of tx.d)s.add(txYr(r));return[...s].sort((a,b)=>b-a)};
 const txYrHTML=()=>`<div class="txyr" role="group" aria-label="Rok">${txYears().map(y=>`<button type="button" data-xy="${y}" aria-pressed="${y===txY}">${y}</button>`).join('')}</div>`;
 const txSort=(a,b)=>b.dt.localeCompare(a.dt)||(b.c||0)-(a.c||0);
@@ -2039,8 +2040,24 @@ function txDetHTML(){const e=txE,r=e.r,C=r.t==='p'?TXP:TXV,cats=C.includes(r.k)?
  <label class="fl" for="txn">Číslo dokladu</label><input class="txin2" id="txn" data-xk="n" autocomplete="off" value="${esc(r.n)}">
  <label class="fl" for="txno">Poznámka</label><textarea class="txin2" id="txno" data-xk="no" rows="2">${esc(r.no)}</textarea>
  <button type="button" class="zbtn pri" data-xa="save">Uložit doklad</button>`}
-function txTaxHTML(){const S=txSum(txY),T=txTax(S),pu=T.use==='p';
+// průměrná mzda pro pojistné (z ní: rozhodná částka 2,4×, minimum vedlejší 11 %, hlavní 40 %, zdravotní 50 %)
+const TXAW={2025:46557,2026:48967,2027:51663},TXHL={2025:.35,2026:.4,2027:.4};
+const txJob=y=>Object.assign({a:0,az:0,b:0,bz:''},((tx.s.j||{})[y])||{});
+const txM0=y=>+((tx.s.zm||{})[y])||1;
+function txWork(y){const d=new Date(y,4,2);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);const p=new Date(y,3,1);while(p.getDay()===0||p.getDay()===6)p.setDate(p.getDate()+1);
+ const f=x=>`${x.getDate()}. ${x.getMonth()+1}. ${x.getFullYear()}`;return{p:f(p),e:f(d)}}
+function txTax(S,y){const pa=+tx.s.pa||60,cap=pa*20000,pau=Math.min(S.p*pa/100,cap),use=pau>=S.v?'p':'s',ex=use==='p'?pau:S.v,base=Math.max(0,S.p-ex),
+ J=txJob(y),bz=J.bz===''||J.bz===undefined?Math.round(J.b*.15):+J.bz,s6=(+J.a||0)+(+J.b||0),zb=base+s6,zd=Math.floor(zb/100)*100,dan=Math.round(zd*.15),sl=Math.max(0,+tx.s.sl||0),k=Math.max(0,dan-sl),zal=(+J.az||0)+bz,res=k-zal,
+ st=!!tx.s.st,m0=txM0(y),mo=13-m0,av=TXAW[y]||TXAW[2027],rc=Math.ceil(2.4*av),lim=rc-Math.ceil(rc/12)*(m0-1);
+ let sp,zp;if(st){sp=base>lim?Math.ceil(Math.max(base/2,Math.ceil(.11*av)*mo)*.292):0;zp=Math.ceil(Math.round(base/2*13.5)/100)}
+ else{sp=Math.ceil(Math.max(base/2,Math.ceil((TXHL[y]||.4)*av)*mo)*.292);zp=Math.ceil(Math.max(base/2,Math.ceil(.5*av)*mo)*.135)}
+ return{pa,cap,pau:Math.round(pau*100)/100,use,ex:Math.round(ex*100)/100,base:Math.round(base*100)/100,s6,zd,dan,sl,k,zal,bz,res,st,m0,mo,lim,sp,zp}}
+function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(txY),W=txWork(txY+1),M=TXMN.map((m,i)=>`<option value="${i+1}"${T.m0===i+1?' selected':''}>${m}</option>`).join('');
+ const ji=(k,l,ph)=>`<label class="fl" for="txj${k}">${l}</label><input class="txin2" id="txj${k}" data-xj="${k}" inputmode="decimal" placeholder="${ph}" value="${J[k]===''||!J[k]?'':esc(txAv(+J[k]))}">`;
  return`<div class="zhd"><h2>Daně</h2></div>${txYrHTML()}
+ <div class="zbox"><h3>Tvoje situace v roce ${txY}</h3>
+  <label class="txck"><input type="checkbox" data-xs="st"${T.st?' checked':''}><span><b>Jsem student</b> (SŠ nebo VŠ, denní studium) – podnikání je vedlejší činnost</span></label>
+  <label class="fl" for="txm0">Podnikám od měsíce</label><select class="txin2" id="txm0" data-xm="1">${M}</select></div>
  <div class="zbox"><h3>Příloha č. 1 k přiznání · ${txY}</h3>
   <div class="txr"><span><em>ř. 101</em> Příjmy</span><b>${txK(S.p)}</b></div>
   <div class="txr"><span><em>ř. 102</em> Výdaje – ${pu?`paušál ${T.pa} %`:'skutečné'}</span><b>${txK(T.ex)}</b></div>
@@ -2049,17 +2066,31 @@ function txTaxHTML(){const S=txSum(txY),T=txTax(S),pu=T.use==='p';
  <div class="zbox"><h3>Paušál, nebo skutečné výdaje?</h3>
   <div class="txr${pu?'':' on'}"><span>Skutečné výdaje (doklady)</span><b>${txK(S.v)}</b></div>
   <div class="txr${pu?' on':''}"><span>Paušál ${T.pa} %${S.p*T.pa/100>T.cap?` (strop ${txK(T.cap)})`:''}</span><b>${txK(T.pau)}</b></div>
-  <p class="zhint">${S.p?`Výhodnější je <b>${pu?'paušál':'uplatnit skutečné výdaje'}</b> – vyjde nižší zisk, a tedy nižší daň.${pu?' Při paušálu se doklady o výdajích k přiznání nepřikládají, ale nech si je pro přehled.':' Doklady pak musíš schovat.'}`:'Až budeš mít příjmy, ukáže se tu, co se vyplatí víc.'}</p></div>
- <div class="zbox"><h3>Odhad daně z příjmů</h3>
+  <p class="zhint">${S.p?`Výhodnější je <b>${pu?'paušál':'uplatnit skutečné výdaje'}</b> – vyjde nižší zisk, a tedy nižší daň i pojištění.${pu?' Při paušálu se doklady o výdajích k přiznání nepřikládají, ale nech si je pro přehled.':' Doklady pak musíš schovat.'}`:'Až budeš mít příjmy, ukáže se tu, co se vyplatí víc.'}</p></div>
+ <div class="zbox"><h3>Brigády a zaměstnání ${txY}</h3>
+  <p class="zhint">Každý zaměstnavatel ti dá jedno potvrzení (o příjmech ze závislé činnosti, nebo o příjmech zdaněných srážkovou daní). Opiš z nich čísla sem.</p>
+  ${ji('a','Potvrzení o zdanitelných příjmech ze závislé činnosti – úhrn příjmů (sečti všechna taková potvrzení)','např. 50 000')}${ji('az','… úhrn sražených záloh na daň (z těch potvrzení)','většinou 0')}
+  ${ji('b','Potvrzení o příjmech zdaněných srážkovou daní – příjmy','např. 40 000')}${ji('bz','… sražená daň 15 %',J.b?'odhad '+txAv(Math.round(J.b*.15)):'15 % z příjmu')}
+  <p class="zhint">Příjmy se srážkovou daní se vyplatí do přiznání zahrnout – sražených 15 % ti finanční úřad vrátí, pokud ti po slevě vyjde nižší daň.</p></div>
+ <div class="zbox"><h3>Daň z příjmů ${txY}</h3>
+  <div class="txr"><span>Zisk z podnikání (§ 7)</span><b>${txK(T.base)}</b></div>
+  <div class="txr"><span>Příjmy z brigád a zaměstnání (§ 6)</span><b>${txK(T.s6)}</b></div>
   <div class="txr"><span>Základ daně (zaokrouhlený na stovky dolů)</span><b>${txK(T.zd)}</b></div>
   <div class="txr"><span>Daň 15 %</span><b>${txK(T.dan)}</b></div>
   <div class="txr"><span>Sleva na poplatníka</span><b>−${txK(Math.min(T.sl,T.dan))}</b></div>
-  <div class="txr tot"><span>Daň k zaplacení (odhad)</span><b>${txK(T.k)}</b></div>
-  <p class="zhint">Jen orientačně. Nepočítá s dalšími slevami a odpočty (děti, hypotéka, penzijko…) ani se sazbou 23 % u velmi vysokých příjmů.</p></div>
- <div class="zbox"><h3>Odhad pojištění na rok</h3>
-  <div class="txr"><span>Sociální (29,2 % z poloviny zisku)</span><b>${txK(T.sp)}</b></div>
-  <div class="txr"><span>Zdravotní (13,5 % z poloviny zisku)</span><b>${txK(T.zp)}</b></div>
-  <p class="zhint">Orientačně – když vyjde méně, platí se zákonné minimum. Přesné částky ti spočítá ČSSZ a zdravotní pojišťovna z přehledů.</p></div>
+  <div class="txr"><span>Daň po slevě</span><b>${txK(T.k)}</b></div>
+  <div class="txr"><span>Už sraženo zaměstnavateli</span><b>−${txK(T.zal)}</b></div>
+  <div class="txr tot"><span>${T.res<0?'Finanční úřad ti vrátí':'Doplatíš finančnímu úřadu'}</span><b>${txK(Math.abs(T.res))}</b></div>
+  <p class="zhint">Sleva pro studenty už od roku 2024 neexistuje. Sleva na poplatníka se uplatní jen jednou, i když ji uplatňoval zaměstnavatel – v přiznání se to vyrovná.${T.k?'':` Daň ti vychází 0 Kč, dokud je celkový základ do ${txK(Math.ceil(T.sl/.15/100)*100)}.`}</p></div>
+ <div class="zbox"><h3>Pojištění za ${txY} (doplatek po přehledu)</h3>
+  <div class="txr"><span>Sociální${T.st?` – hranice pro vedlejší činnost ${txK(T.lim)} (${T.mo} měs.)`:''}</span><b>${txK(T.sp)}</b></div>
+  <div class="txr"><span>Zdravotní${T.st?' – bez minima, za studenta platí stát':''}</span><b>${txK(T.zp)}</b></div>
+  <p class="zhint">${T.st?(T.sp?`Zisk je nad hranicí ${txK(T.lim)}, proto se platí sociální (29,2 % z poloviny zisku).`:`Zisk z podnikání je pod hranicí ${txK(T.lim)}, takže sociální pojištění <b>neplatíš</b>. Přehled pro ČSSZ ale podat musíš.`)+' Zdravotní je 13,5 % z poloviny zisku.':'Počítá se 29,2 % a 13,5 % z poloviny zisku, nejméně ze zákonného minima za měsíce podnikání.'} Když přestaneš studovat (a nenastoupíš hned na VŠ), stane se z podnikání hlavní činnost a začnou se platit měsíční minimální zálohy.</p></div>
+ <div class="zbox"><h3>Co odevzdat a kdy</h3><ol class="txsteps">
+  <li><b>Daňové přiznání</b> (s přílohou č. 1 a potvrzeními od zaměstnavatelů) – finanční úřad, do <b>${W.p}</b> (papírově) nebo do <b>${W.e}</b> (elektronicky přes daneelektronicky.cz / Moje daně).${T.res>0?' Do stejného dne zaplať doplatek.':''}</li>
+  <li><b>Přehled pro ČSSZ</b> – do měsíce po podání přiznání (elektronicky přes ePortál ČSSZ).${T.sp?' Doplatek do 8 dnů po podání.':''}</li>
+  <li><b>Přehled pro zdravotní pojišťovnu</b> – také do měsíce po přiznání. Doplatek ${txK(T.zp)} do 8 dnů po podání.</li></ol>
+  <p class="zhint">Nejjednodušší je podat všechno najednou v březnu. Částky jsou výpočet podle zákona pro tvé údaje – před odesláním si je zkontroluj v tiskopisu (případně s účetní).</p></div>
  <div class="zbox"><h3>Podklady pro účetní / přiznání</h3>
   <button type="button" class="zbtn zfull" data-xa="zip">${TXI.up}<span>Vše za ${txY} (ZIP: tabulka, souhrn, fotky)</span></button>
   <button type="button" class="zbtn zfull" data-xa="csv">${TXI.docs}<span>Jen tabulka dokladů (Excel)</span></button>
@@ -2120,10 +2151,10 @@ const txCell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return/[;
 const txFn=r=>`${r.dt}_${r.t==='v'?'vydaj':'prijem'}_${txSlug(r.p||r.k)||'doklad'}_${String(r.a).replace('.',',')}Kc_${r.id.slice(-4)}.${r.img==='pdf'?'pdf':'jpg'}`;
 function txCsv(D){return'﻿'+[['Datum','Druh','Částka (Kč)','Obchod / odběratel','Číslo dokladu','Kategorie','Platba','Poznámka','Soubor'].join(';'),
  ...D.map(r=>[dd(r.dt),r.t==='v'?'Výdaj':'Příjem',String(r.a).replace('.',','),r.p,r.n,r.k,r.pm,r.no,r.img?`fotky/${r.dt.slice(0,7)}/${txFn(r)}`:''].map(txCell).join(';'))].join('\r\n')}
-function txReport(y){const S=txSum(y),T=txTax(S),K=v=>txK(Math.round(v*100)/100);
+function txReport(y){const S=txSum(y),T=txTax(S,y),K=v=>txK(Math.round(v*100)/100);
  return[`PODKLADY K DAŇOVÉMU PŘIZNÁNÍ ${y} (OSVČ, neplátce DPH)`,`Vytvořeno ${dd(today())} v aplikaci Jiřího život – orientační přehled.`,'',
   'Příloha č. 1 (§ 7):',`  ř. 101 Příjmy: ${K(S.p)}`,`  ř. 102 Výdaje (${T.use==='p'?`paušál ${T.pa} %`:'skutečné'}): ${K(T.ex)}`,`  ř. 104 Rozdíl: ${K(T.base)}`,'',
-  `Skutečné výdaje podle dokladů: ${K(S.v)}`,`Paušální výdaje ${T.pa} %: ${K(T.pau)}`,'',`Odhad daně: 15 % z ${K(T.zd)} = ${K(T.dan)}, po slevě na poplatníka ${K(T.k)}`,'',
+  `Skutečné výdaje podle dokladů: ${K(S.v)}`,`Paušální výdaje ${T.pa} %: ${K(T.pau)}`,'',`Příjmy ze zaměstnání a brigád (§ 6): ${K(T.s6)}`,`Odhad daně: 15 % z ${K(T.zd)} = ${K(T.dan)}, po slevě na poplatníka ${K(T.k)}, už sraženo ${K(T.zal)} → ${T.res<0?'přeplatek (vrátí se)':'doplatek'} ${K(Math.abs(T.res))}`,`Pojištění: sociální ${K(T.sp)}, zdravotní ${K(T.zp)}${T.st?' (student – vedlejší činnost)':''}`,'',
   'Po měsících (příjmy / výdaje):',...S.m.map((m,i)=>`  ${TXMN[i].padEnd(9)} ${K(m.p)} / ${K(m.v)}`),'','Výdaje podle druhu:',...Object.entries(S.k).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`  ${k}: ${K(v)}`),'',`Počet dokladů: ${S.n}`].join('\r\n')}
 const TXCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const txCrc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=TXCRC[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
@@ -2168,7 +2199,9 @@ document.addEventListener('click',e=>{if(!unlocked||!tx)return;const t=e.target;
  else if(k==='csv'||k==='zip'||k==='bak')txExport(k)});
 document.addEventListener('change',e=>{if(!unlocked||!tx)return;const t=e.target;
  if(t.id==='txcam'||t.id==='txfile'||t.id==='txres'){const f=t.files&&t.files[0];t.value='';if(t.id==='txres')txRestore(f);else txFile(f,txView==='det'&&!!txE);return}
- if(t.dataset&&t.dataset.xs){const k=t.dataset.xs;tx.s[k]=k==='pa'?+t.value:Math.max(0,Math.round(Math.abs(pAmt(t.value))||0));txPersist();renderTx();return}
+ if(t.dataset&&t.dataset.xs){const k=t.dataset.xs;tx.s[k]=k==='st'?t.checked:k==='pa'?+t.value:Math.max(0,Math.round(Math.abs(pAmt(t.value))||0));txPersist();renderTx();return}
+ if(t.dataset&&t.dataset.xm){tx.s.zm=Object.assign({},tx.s.zm,{[txY]:+t.value});txPersist();renderTx();return}
+ if(t.dataset&&t.dataset.xj){const k=t.dataset.xj,v=t.value.trim()===''?(k==='bz'?'':0):Math.max(0,Math.round(Math.abs(pAmt(t.value))||0));tx.s.j=Object.assign({},tx.s.j);tx.s.j[txY]=Object.assign(txJob(txY),{[k]:v});txPersist();renderTx();return}
  if(t.dataset&&t.dataset.xk&&txE){txE.r[t.dataset.xk]=t.value;txE.touch.add(t.dataset.xk)}});
 document.addEventListener('input',e=>{if(!unlocked||!tx)return;const t=e.target;if(t.id==='txq'){txS=t.value;const p=t.selectionStart;renderTx().then(()=>{const q=document.getElementById('txq');if(q){q.focus();q.setSelectionRange(p,p)}});return}
  if(t.dataset&&t.dataset.xk&&txE){txE.r[t.dataset.xk]=t.value;txE.touch.add(t.dataset.xk);if(t.id==='txa'){const w=document.getElementById('txw');if(w)w.hidden=!(txE.r.t==='v'&&Math.abs(pAmt(t.value))>80000)}}});
