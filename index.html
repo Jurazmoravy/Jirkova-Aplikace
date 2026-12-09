@@ -587,13 +587,15 @@ div.zs{cursor:default}
 .znag svg{color:var(--acc);width:20px;height:20px}.znag b{font-size:14px}.znag small{font-size:12px;color:var(--mut);opacity:1}
 .w-z .zwarn{border-radius:16px}
 .w-z .zfab{box-shadow:0 8px 20px var(--zsh)}
+.zask{padding-bottom:12px}.zask ol{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.c-ar .zcell{width:130px}.c-pr .zcell{width:200px}.c-cn .zcell{width:130px}
 /* kompaktnější tabulky */
 .ztab{font-size:12.5px;border-radius:12px}.ztab th,.ztab td{padding:2px 4px}
 .ztab thead th{font-size:11px;padding:7px 6px}.ztab thead th:first-child{border-top-left-radius:11px}.ztab thead th:last-child{border-top-right-radius:11px}
 .ztab tbody th{padding:0 3px 0 8px}
 .zco{width:104px;min-height:38px;font-size:12.5px;padding:2px 0}.zco small{font-size:16px}
 .zcell{width:118px;min-height:32px;font-size:12.5px;padding:0 6px;border-radius:6px}
-.c-adr .zcell,.c-dk .zcell,.c-tel .zcell{width:150px}.c-po .zcell,.c-inf .zcell{width:180px}.c-hod .zcell{width:84px}.c-pk .zcell,.c-td .zcell{width:118px}
+.c-adr .zcell,.c-dk .zcell,.c-tel .zcell{width:150px}.c-po .zcell,.c-inf .zcell,.c-pr .zcell{width:180px}.c-ar .zcell{width:110px}.c-cn .zcell{width:118px}.c-hod .zcell{width:84px}.c-pk .zcell,.c-td .zcell{width:118px}
 .ztab .zdd{min-height:28px;max-width:180px;font-size:12px;padding:0 22px 0 9px;background-position:right 7px center;background-size:10px}
 .ztab .zt{font-size:11.5px}.zret{min-height:30px;font-size:12px;padding:0 10px}.zpo{font-size:12px}
 @media(prefers-reduced-motion:reduce){.sheet,.dots.bad{animation:none}.door .go,.pill{transition:none}}
@@ -1313,14 +1315,17 @@ const ZR={reg:['Ivanovice na Hané','Vyškov','Okolí Vyškova','Prostějov','Ok
  zv:['Zvedl','Nezvedl – zkusit znovu','Nezvedl 3× a víc','Číslo nefunguje'],
  re:['Neosloveno','Má zájem','Schůzka domluvena','Nabídka poslána','Získáno – klient','Ozvat se později','Nemá zájem – nevolat'],
  du:['Mají vlastní údržbáře','Mají jinou firmu / smlouvu','Moc drahé','Nedostal jsem se ke správné osobě','Teď ne – jiný termín','Chtějí reference / větší firmu','Jiný důvod'],
- kdo:['Jiří','Parťák','Oba'],sa:['Vysoká','Střední','Nízká']};
-const ZCOL={reg:ZR.reg.map(()=>'n'),zv:['g','y','r','r'],re:['n','g','g','y','k','y','r'],du:['r','r','r','y','y','r','n'],kdo:['n','n','n'],sa:['g','y','r']};
+ kdo:['Jiří','Parťák','Oba'],sa:['Vysoká','Střední','Nízká'],
+ sc:['1×','2×','3×','4×','5×','6×','7×','8×','9×','10×','11×','12×','Víc než 12×'],od:['Ano','Ne','Nevím']};
+const ZCOL={reg:ZR.reg.map(()=>'n'),zv:['g','y','r','r'],re:['n','g','g','y','k','y','r'],du:['r','r','r','y','y','r','n'],kdo:['n','n','n'],sa:['g','y','r'],sc:Array(13).fill('n'),od:['g','n','n']};
 const ZF=[['co','Společnost'],['vel','Velikost zakázky'],['hod','Roční hodnota (Kč)'],['reg','Region'],['adr','Adresa'],['os','Kontaktní osoba'],['tel','Kontakt'],['zv','Zvedl telefon?'],['re','Reakce'],['du','Důvod odmítnutí'],
- ['kdo','Kdo má na starost'],['pk','Poslední kontakt'],['dk','Další krok'],['td','Termín dalšího kroku'],['sa','Šance'],['po','Poznámka'],['inf','Info (proč oslovit)']];
+ ['kdo','Kdo má na starost'],['pk','Poslední kontakt'],['dk','Další krok'],['td','Termín dalšího kroku'],['sa','Šance'],['po','Poznámka'],['inf','Info (proč oslovit)'],
+ ['ar','Velikost areálu (cca)'],['sc','Sečí za rok (cca)'],['pr','Co za práce'],['od','Odvoz trávy'],['cn','Poslat CN do']];
 const ZTIP={'Mají vlastní údržbáře':'Nabídni jen to, co nestíhají – jarní seč, špičky, dovolené.','Mají jinou firmu / smlouvu':'Zjisti konec smlouvy, termín dej měsíc předem, nabídni zkušební seč.',
  'Moc drahé':'Rozepiš cenu za seč i za rok, nabídni méně sečí nebo část areálu. Když se to opakuje, přepočítej ceník.','Nedostal jsem se ke správné osobě':'Ptej se jménem na správce areálu / facility managera.',
  'Teď ne – jiný termín':'Tohle není ne! Vyplň termín – nejlepší je volat v únoru a březnu před sezónou.','Chtějí reference / větší firmu':'Měj po ruce fotky před/po, reference dávej po domluvě.','Jiný důvod':'Zapiš přesný důvod do poznámky.'};
 const ZLOGO='/zahrabros.png',ZIC=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ZIZ=ZIC('<rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="M8.8 10.5h6.4M8.8 14h6.4M8.8 17.5h3.8"/>');
 const ZI={firmy:ZIC('<path d="M3.5 20.5h17"/><path d="M5 20.5V9l5-3v14.5"/><path d="M10 20.5V4.5l6 3.2v12.8"/><path d="M16 20.5v-8.8l3.5 1.6v7.2"/><path d="M7.3 11h.4M7.3 14h.4M12.8 9h.4M12.8 12h.4M12.8 15h.4"/>'),
  call:ZIC('<path d="M7 3.5h2.4l1.3 3.9-1.8 1.2a11.5 11.5 0 0 0 6.5 6.5l1.2-1.8 3.9 1.3V17a2 2 0 0 1-2.2 2A15.6 15.6 0 0 1 5 5.7a2 2 0 0 1 2-2.2z"/>'),
  port:ZIC('<path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9a8.5 8.5 0 0 1 5.1 5.1H15z"/>'),
@@ -1349,7 +1354,7 @@ async function zbSave(){if(!zbKey||!zb)return false;const iv=crypto.getRandomVal
 const zPersist=()=>(zQ=zQ.then(zbSave).catch(()=>false));
 
 const zid=()=>'z'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const zNew=o=>Object.assign({id:zid(),co:'',vel:'',hod:'',reg:'',adr:'',os:'',tel:'',zv:'',re:'Neosloveno',du:'',kdo:'',pk:'',dk:'',td:'',sa:'',po:'',inf:'',h:[],u:Date.now()},o||{});
+const zNew=o=>Object.assign({id:zid(),co:'',vel:'',hod:'',reg:'',adr:'',os:'',tel:'',zv:'',re:'Neosloveno',du:'',kdo:'',pk:'',dk:'',td:'',sa:'',po:'',inf:'',ar:'',sc:'',pr:'',od:'',cn:'',h:[],u:Date.now()},o||{});
 const zcls=(k,v)=>{const i=ZR[k].indexOf(v);return i<0?'n':ZCOL[k][i]};
 const ztag=(k,v)=>v?`<span class="zt ${zcls(k,v)}">${esc(v)}</span>`:'';
 const zdays=s=>s?Math.round((Date.parse(s+'T12:00:00')-Date.parse(today()+'T12:00:00'))/864e5):null;
@@ -1376,11 +1381,14 @@ function zFilter(){const q=nrm(zUi.q).trim();return zb.f.filter(f=>(!zUi.reg||f.
 const zDs=(k,f,big)=>{const v=k==='re'?(f.re||'Neosloveno'):f[k]||'',l=ZF.find(x=>x[0]===k)[1];
  return `<select class="zdd ${v?zcls(k,v):'e'}${big?' big':''}" data-zd="${k}" data-id="${f.id}"${big?` id="zd-${k}"`:` aria-label="${esc(l)} – ${esc(f.co||'')}"`}>${k==='re'?'':`<option value="">${big?'Vyberte…':'–'}</option>`}${ZR[k].map(o=>`<option${v===o?' selected':''}>${esc(o)}</option>`).join('')}${v&&!ZR[k].includes(v)?`<option selected>${esc(v)}</option>`:''}</select>`};
 const zVs=(f,big)=>`<select class="zdd ${f.vel?'n':'e'}${big?' big':''}" data-zd="vel" data-id="${f.id}"${big?' id="zd-vel"':` aria-label="Velikost zakázky – ${esc(f.co||'')}"`}><option value="">${big?'Vyberte…':'–'}</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${+f.vel===n?' selected':''}>${n} z 10</option>`).join('')}</select>`;
+const ZZS=['Má zájem','Schůzka domluvena','Nabídka poslána','Získáno – klient'],zZak=f=>ZZS.includes(f.re);
+const ZZC=[['re','Stav'],['ar','Velikost areálu (cca)'],['sc','Sečí za rok (cca)'],['pr','Co za práce'],['od','Odvoz trávy'],['cn','Poslat CN do'],['os','Kontaktní osoba'],['tel','Kontakt'],['adr','Adresa'],['reg','Region'],['po','Poznámka']];
 const ZTC=[['vel','Velikost zakázky'],['hod','Roční hodnota (Kč)'],['reg','Region'],['adr','Adresa'],['os','Kontaktní osoba'],['tel','Kontakt'],['re','Reakce'],['du','Důvod odmítnutí'],['zv','Zvedl telefon?'],['kdo','Kdo má na starost'],['pk','Poslední kontakt'],['dk','Další krok'],['td','Termín dalšího kroku'],['sa','Šance'],['po','Poznámka'],['inf','Info (proč oslovit)']];
 const zTdc=f=>{const d=zdays(f.td);return d===null||!zAct(f)?'':d<0?' r':d<=7?' y':''};
+const zCnc=f=>{const d=zdays(f.cn);return d===null||f.re==='Nabídka poslána'||f.re==='Získáno – klient'?'':d<0?' r':d<=3?' y':''};
 function zCell(k,f,l){if(k==='vel')return zVs(f);if(ZR[k])return zDs(k,f);
- return `<input class="zcell${k==='td'?zTdc(f):''}" data-zc="${k}" data-id="${f.id}" ${k==='pk'||k==='td'?'type="date"':k==='hod'?'inputmode="numeric"':k==='tel'?'inputmode="tel"':''} value="${esc(k==='hod'&&f.hod!==''?num(f.hod,0):f[k]||'')}" maxlength="${k==='po'||k==='inf'?3000:300}" autocomplete="off" aria-label="${esc(l)} – ${esc(f.co||'')}">`}
-const zRow=f=>`<tr class="${f.re==='Nemá zájem – nevolat'?'off':''}${zDev(f)?' dev':''}" data-row="${f.id}"><th scope="row"><button class="zco" data-zo="${f.id}">${esc(f.co||'Bez názvu')}<small aria-hidden="true">›</small></button></th>${ZTC.map(([k,l])=>`<td class="c-${k}">${zCell(k,f,l)}</td>`).join('')}</tr>`;
+ return `<input class="zcell${k==='td'?zTdc(f):k==='cn'?zCnc(f):''}" data-zc="${k}" data-id="${f.id}" ${k==='pk'||k==='td'||k==='cn'?'type="date"':k==='hod'?'inputmode="numeric"':k==='tel'?'inputmode="tel"':''} value="${esc(k==='hod'&&f.hod!==''?num(f.hod,0):f[k]||'')}" maxlength="${k==='po'||k==='inf'||k==='pr'?3000:300}" autocomplete="off" aria-label="${esc(l)} – ${esc(f.co||'')}">`}
+const zRow=(f,C=ZTC)=>`<tr class="${f.re==='Nemá zájem – nevolat'?'off':''}${zDev(f)?' dev':''}" data-row="${f.id}"><th scope="row"><button class="zco" data-zo="${f.id}">${esc(f.co||'Bez názvu')}<small aria-hidden="true">›</small></button></th>${C.map(([k,l])=>`<td class="c-${k}">${zCell(k,f,l)}</td>`).join('')}</tr>`;
 const zSel=(k,l)=>`<select class="zsel${zUi[k]?' on':''}" data-zf="${k}" aria-label="${l}"><option value="">${l}</option>${ZR[k].map(v=>`<option${zUi[k]===v?' selected':''}>${esc(v)}</option>`).join('')}</select>`;
 function zNag(){const b=LS.get('jiri-zb-bak'),d=b?-zdays(b):null;if(!zb.f.length||(d!==null&&d<14))return'';
  return `<button class="znag" data-z="data">${ZI.cal}<span><b>${d===null?'Zatím žádná záloha':`Poslední záloha před ${d} dny`}</b><small>Stáhněte si zálohu, ať o firmy nepřijdete</small></span></button>`}
@@ -1394,7 +1402,7 @@ function zFirmyHTML(){if(!zb.f.length)return zEmptyHTML();
  <div class="zfil">${zSel('reg','Všechny regiony')}${zSel('re','Všechny reakce')}</div>
  <div id="zcount" class="zcount"></div><div id="zlist"></div><button class="zfab" data-z="new" aria-label="Přidat firmu">${ZI.plus}</button>`}
 function zList(){const el=document.getElementById('zlist');if(!el)return;const L=zFilter();
- el.innerHTML=L.length?`<div class="ztw"><table class="ztab zxl"><thead><tr><th>Společnost</th>${ZTC.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${L.map(zRow).join('')}</tbody></table></div>`:'<p class="zempty">Žádná firma neodpovídá hledání.</p>';
+ el.innerHTML=L.length?`<div class="ztw"><table class="ztab zxl"><thead><tr><th>Společnost</th>${ZTC.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${L.map(f=>zRow(f)).join('')}</tbody></table></div>`:'<p class="zempty">Žádná firma neodpovídá hledání.</p>';
  const any=zUi.reg||zUi.re||zUi.k||zUi.q;document.getElementById('zcount').innerHTML=`<span>${num(L.length,0)} ${zn(L.length,'firma','firmy','firem')}${L.length?' · tabulku posunete prstem do strany →':''}</span>${any?'<button class="zclr" data-z="clr">Zrušit filtry</button>':''}`}
 const zEmptyHTML=()=>`<div class="zhd"><h2>Firmy</h2></div><div class="zbox zimp"><h3>Začněte tabulkou</h3><ol class="bsteps"><li>V Excelu mějte list <b>Firmy</b> (hlavička na 5. řádku).</li><li>Uložte soubor do iPhonu (např. do Souborů).</li><li>Klepněte na tlačítko a vyberte ho.</li></ol>
  <label class="zbtn pri" for="zxfile">Nahrát tabulku z Excelu</label><input type="file" id="zxfile" class="vh" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -1412,6 +1420,7 @@ function zDetHTML(){const f=zb.f.find(x=>x.id===zOpen);if(!f)return null;const p
  <div class="zqa">${ph?`<a class="zqb pri" href="tel:${esc(ph)}">${ZI.call}<span>Zavolat</span></a>`:''}${em?`<a class="zqb" href="mailto:${esc(em)}">${ZI.mail}<span>E-mail</span></a>`:''}${f.adr?`<a class="zqb" href="${esc(zMap(f.adr))}" target="_blank" rel="noopener">${ZI.map}<span>Mapa</span></a>`:''}</div>
  <section class="zbox"><h3>Kontakt</h3>${zIn('os','Kontaktní osoba',f)}${zIn('tel','Kontakt (telefon, e-mail)',f,'tel')}${zIn('adr','Adresa',f)}${zDl2('reg','Region',f)}</section>
  <section class="zbox"><h3>Stav</h3>${zDl2('re','Reakce',f)}${zDl2('du','Důvod odmítnutí',f)}${zDl2('zv','Zvedl telefon?',f)}${zDl2('sa','Šance',f)}${zDl2('kdo','Kdo má na starost',f)}</section>
+ ${zZak(f)?`<section class="zbox"><h3>Zakázka – otázky pro klienta</h3>${zIn('ar','Jak velký je areál (cca)',f)}${zDl2('sc','Kolikrát se seče za rok (cca)',f)}${zTa('pr','Co všechno je za práci',f)}${zDl2('od','Zájem o odvoz trávy',f)}${zIn('cn','Do kdy poslat cenovou nabídku',f,'date')}</section>`:''}
  <section class="zbox"><h3>Další krok</h3>${zIn('dk','Co udělat',f)}<div class="z2"><div>${zIn('td','Termín',f,'date')}</div><div>${zIn('pk','Poslední kontakt',f,'date')}</div></div></section>
  <section class="zbox"><h3>Zakázka</h3>${zDl2('vel','Velikost zakázky (náročnost 1–10)',f)}
  <p class="zhint">Pro srovnání: fischer Ivanovice = 8, Matikon = 6</p>${zIn('hod','Roční hodnota (Kč)',f,'num')}</section>
@@ -1420,6 +1429,12 @@ function zDetHTML(){const f=zb.f.find(x=>x.id===zOpen);if(!f)return null;const p
 function zField(k,v,id){const f=zb&&zb.f.find(x=>x.id===(id||zOpen));if(!f)return;
  if(k==='hod'){const n=pAmt(String(v).replace(/[^\d,.\-]/g,''));f.hod=String(v).trim()&&isFinite(n)?Math.abs(n):''}else f[k]=v;f.u=Date.now();
  const s=document.getElementById('zsaved');if(s)s.textContent='Ukládám…';zPersist().then(ok=>{const s=document.getElementById('zsaved');if(s)s.textContent=ok?'Uloženo ✓':'Neuloženo!';if(!ok)toast('Uložení se nepovedlo')})}
+// --- zakázky: firmy se zájmem a otázky ke zakázce ---
+function zZakHTML(){const L=zb.f.filter(zZak).sort((a,b)=>ZZS.indexOf(a.re)-ZZS.indexOf(b.re)||(a.cn||'9999').localeCompare(b.cn||'9999')||zcoll(a.co||'',b.co||''));
+ return `<div class="zhd"><h2>Zakázky</h2></div><p class="zlead">Firmy, které mají zájem. Sem se přesunou samy, když ve Firmách vyberete „Má zájem“.</p>
+ <div class="zbox zask"><h3>Na co se klienta zeptat</h3><ol><li>Jak velký je areál (cca)?</li><li>Kolikrát za rok se seče?</li><li>Co všechno je za práci?</li><li>Je zájem o odvoz trávy?</li><li>Do kdy máme poslat cenovou nabídku?</li></ol></div>
+ ${L.length?`<p class="zcount"><span>${num(L.length,0)} ${zn(L.length,'zakázka','zakázky','zakázek')} · tabulku posunete prstem do strany →</span></p><div class="ztw"><table class="ztab zxl"><thead><tr><th>Firma</th>${ZZC.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${L.map(f=>zRow(f,ZZC)).join('')}</tbody></table></div>`
+ :'<p class="zempty">Zatím žádná firma nemá zájem. Až u firmy vyberete „Má zájem“, objeví se tady.</p>'}`}
 // --- portfolio (jako list Portfolio v Excelu) ---
 const ZPIE=['#24661a','#9ccc65','#4c8c2e','#c9e3a8','#16400f','#7cb342','#a8b88f','#dcedc8'];
 const zPct=x=>Math.round(x)+' %';
@@ -1457,7 +1472,7 @@ function zFbHTML(){const L=zb.f,os=L.filter(f=>(f.re||'Neosloveno')!=='Neosloven
 // --- vykreslení a navigace ---
 async function renderZb(){if(!document.getElementById('zw'))return;await zbLoad();const w=document.getElementById('zw');if(!w)return;const nav=document.getElementById('znav'),main=w.closest('main');
  if(zbBad){w.innerHTML=zLockedHTML();nav.hidden=true;return}
- let h=zView==='det'?zDetHTML():zView==='port'?zPortHTML():zView==='out'?zOutHTML():zView==='fb'?zFbHTML():zFirmyHTML();
+ let h=zView==='det'?zDetHTML():zView==='zak'?zZakHTML():zView==='port'?zPortHTML():zView==='out'?zOutHTML():zView==='fb'?zFbHTML():zFirmyHTML();
  if(h===null||h===undefined){zView='firmy';zStack=[];h=zFirmyHTML()}
  const sub=zView==='det',tab=sub?(zStack[0]||{v:'firmy'}).v:zView;main.classList.toggle('zsub',sub);nav.hidden=!zb.f.length&&!sub;
  nav.querySelectorAll('[data-zv]').forEach(b=>b.setAttribute('aria-current',b.dataset.zv===tab?'page':'false'));w.innerHTML=h;if(zView==='firmy')zList()}
@@ -1471,11 +1486,14 @@ function zUndo(text,fn){clearTimeout(zUndoT);document.querySelectorAll('.zundo')
 function zDel(id){const f=zb.f.find(x=>x.id===id);if(!f)return;const el=mkSheet(`<h4>Smazat firmu?</h4><p>${esc(f.co||'Bez názvu')} zmizí ze seznamu. Hned potom to ještě půjde vrátit.</p><div class="acts"><button type="button" class="btn" id="f-x">Zrušit</button><button class="btn pri zdanger">Smazat</button></div>`);
  el.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const i=zb.f.indexOf(f);if(i<0)return closeSheet();zb.f.splice(i,1);await zPersist();closeSheet();
   if(zView==='det'&&zOpen===id){zNewId=null;zBackV()}else zRe();zUndo('Firma smazána',async()=>{zb.f.splice(Math.min(i,zb.f.length),0,f);await zPersist();zRe()})})}
-async function zSetF(el){const f=zb.f.find(x=>x.id===el.dataset.id);if(!f)return;const k=el.dataset.zd,val=k==='vel'?(el.value?+el.value:''):el.value;f[k]=val;f.u=Date.now();
+async function zSetF(el){const f=zb.f.find(x=>x.id===el.dataset.id);if(!f)return;const k=el.dataset.zd,val=k==='vel'?(el.value?+el.value:''):el.value,wasZ=zZak(f);f[k]=val;f.u=Date.now();
  el.className=`zdd ${val?(k==='vel'?'n':zcls(k,val)):'e'}${el.classList.contains('big')?' big':''}`;
  if(k==='re'&&val==='Nemá zájem – nevolat'&&!f.du)toast('Vyberte ještě důvod odmítnutí');
  const tr=el.closest('tr[data-row]');if(tr){tr.classList.toggle('off',f.re==='Nemá zájem – nevolat');const td=tr.querySelector('[data-zc="td"]');if(td)td.className='zcell'+zTdc(f)}
  const sw=document.getElementById('zsumw');if(sw)sw.innerHTML=zSumHTML();
+ if(k==='re'&&ZZS.includes(val)&&val==='Má zájem')toast('Firma je teď v záložce Zakázky');
+ if(k==='re'&&zView==='zak'&&!zZak(f))setTimeout(zRe,300);
+ if(k==='re'&&zView==='det'&&wasZ!==zZak(f))zRe();
  const ok=await zPersist();const s=document.getElementById('zsaved');if(s)s.textContent=ok?'Uloženo ✓':'Neuloženo!';if(!ok)toast('Uložení se nepovedlo')}
 async function zRet(id){const f=zb.f.find(x=>x.id===id);if(!f)return;const old={re:f.re,td:f.td,dk:f.dk};Object.assign(f,{re:'Ozvat se později',td:f.td&&zdays(f.td)>=0?f.td:zadd(7),dk:f.dk||'Zkusit znovu'});f.u=Date.now();await zPersist();zRe();
  zUndo('Vráceno do seznamu',async()=>{Object.assign(f,old);await zPersist();zRe()})}
@@ -1528,7 +1546,7 @@ const zDl=async(name,text,type)=>{const file=new File([text],name,{type});
 async function zExport(kind){const d=today();let ok;
  if(kind==='json')ok=await zDl(`zahrabros-zaloha-${d}.json`,JSON.stringify({app:'zahrabros-crm',v:1,d,f:zb.f}),'application/json');
  else{const q=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  ok=await zDl(`zahrabros-firmy-${d}.csv`,'﻿'+[ZF.map(x=>x[1]).join(';')].concat(zb.f.map(f=>ZF.map(([k])=>q(k==='pk'||k==='td'?(f[k]?dd(f[k]):''):f[k])).join(';'))).join('\r\n'),'text/csv')}
+  ok=await zDl(`zahrabros-firmy-${d}.csv`,'﻿'+[ZF.map(x=>x[1]).join(';')].concat(zb.f.map(f=>ZF.map(([k])=>q(k==='pk'||k==='td'||k==='cn'?(f[k]?dd(f[k]):''):f[k])).join(';'))).join('\r\n'),'text/csv')}
  if(ok&&kind==='json'){LS.set('jiri-zb-bak',d);closeSheet();zRe();toast('Záloha uložena')}else if(ok)toast('Tabulka připravena')}
 async function zImportJson(file){if(!file)return;let d=null;try{d=JSON.parse(await file.text())}catch(_){}
  if(!d||d.app!=='zahrabros-crm'||!Array.isArray(d.f)){closeSheet();return zResult('Tohle není záloha z CRM Zahrabros.')}
@@ -1547,7 +1565,7 @@ function zDataSheet(){const b=LS.get('jiri-zb-bak');const el=mkSheet(`<h4>Import
  <p class="zhint">${b?'Poslední záloha: '+esc(dd(b))+'. ':''}Záloha obsahuje kontakty na firmy – ukládejte ji jen k sobě, třeba do iCloud Drive.</p>
  <div class="acts"><button type="button" class="btn" id="f-x">Zavřít</button></div>`);
  el.addEventListener('click',e=>{const x=e.target.closest('[data-zx]');if(x)zExport(x.dataset.zx)})}
-const zbHTML=()=>`<div class="wrap zw" id="zw"><p class="zempty">Načítám…</p></div><nav class="znav" id="znav" aria-label="CRM">${[['firmy','Firmy'],['port','Portfolio'],['out','Vyřazené'],['fb','Zpětná vazba']].map(([v,l])=>`<button data-zv="${v}"><span class="zni">${ZI[v]}</span><span>${l}</span></button>`).join('')}</nav>`;
+const zbHTML=()=>`<div class="wrap zw" id="zw"><p class="zempty">Načítám…</p></div><nav class="znav" id="znav" aria-label="CRM">${[['firmy','Firmy'],['zak','Zakázky'],['port','Portfolio'],['out','Vyřazené'],['fb','Zpětná vazba']].map(([v,l])=>`<button data-zv="${v}"><span class="zni">${v==='zak'?ZIZ:ZI[v]}</span><span>${l}</span></button>`).join('')}</nav>`;
 // --- Sales Call: samostatný asistent hovoru (nic neukládá, jen radí) ---
 // uzel: t název, ph fáze, b body co říct, ex ukázka vlastními slovy, tip rada, o možnosti [text, cíl, tón g/r]
 const SCPH={uvod:'Úvod',zji:'Zjištění',nab:'Nabídka',nam:'Námitka',zach:'Záchrana',uz:'Uzavření'};
@@ -1784,7 +1802,7 @@ function zClick(e){if(!zb)return false;const t=e.target;if(t.closest('a[href]'))
 app.addEventListener('input',e=>{if(!unlocked)return;const t=e.target;if(t.id==='zq'){zUi.q=t.value;zList();return}if(t.dataset&&t.dataset.zi&&t.type!=='date')zField(t.dataset.zi,t.value);else if(t.dataset&&t.dataset.zc&&t.type!=='date')zField(t.dataset.zc,t.value,t.dataset.id)});
 document.addEventListener('change',e=>{if(!unlocked)return;const t=e.target;if(t.dataset&&t.dataset.zf){zUi[t.dataset.zf]=t.value;t.classList.toggle('on',!!t.value);zSaveUi();zList();return}
  if(t.dataset&&t.dataset.zi&&t.type==='date'){zField(t.dataset.zi,t.value);return}
- if(t.dataset&&t.dataset.zc&&t.type==='date'){zField(t.dataset.zc,t.value,t.dataset.id);const f=zb.f.find(x=>x.id===t.dataset.id);if(f&&t.dataset.zc==='td')t.className='zcell'+zTdc(f);return}
+ if(t.dataset&&t.dataset.zc&&t.type==='date'){zField(t.dataset.zc,t.value,t.dataset.id);const f=zb.f.find(x=>x.id===t.dataset.id);if(f&&t.dataset.zc==='td')t.className='zcell'+zTdc(f);if(f&&t.dataset.zc==='cn')t.className='zcell'+zCnc(f);return}
  if(t.dataset&&t.dataset.zd&&zb){zSetF(t);return}
  if(t.dataset&&t.dataset.zdp&&zb){const f=zb.f.find(x=>x.id===t.dataset.zdp);if(f){f.dp=t.checked;f.u=Date.now();zPersist().then(ok=>{if(!ok)toast('Uložení se nepovedlo')});zRe()}return}
  if(t.id==='zxfile'||t.id==='zjfile'){const f=t.files&&t.files[0];t.value='';if(t.id==='zxfile')zImportXlsx(f);else zImportJson(f)}});
