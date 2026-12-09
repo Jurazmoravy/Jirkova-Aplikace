@@ -572,7 +572,7 @@ div.zs{cursor:default}
 .zdd.big{display:block;width:100%;max-width:none;min-height:50px;border-radius:14px;font-size:16px;padding:0 40px 0 14px;background-position:right 14px center;background-size:15px}
 .zret{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:0 12px;cursor:pointer}
 .zpo{min-width:160px;max-width:240px;font-size:13px;color:var(--mut)}
-.zpie{display:block;width:100%;height:auto;margin:4px 0 0}.zpl{font-size:13px;font-weight:700;fill:var(--ink)}.zpp{font-weight:500;fill:var(--mut)}
+.zpie{display:block;width:min(220px,70%);height:auto;margin:10px auto 6px}.zleg small{color:var(--mut);font-weight:500}.zpl{font-size:13px;font-weight:700;fill:var(--ink)}.zpp{font-weight:500;fill:var(--mut)}
 .zwarn b{display:block;font-size:17px;margin-bottom:2px}
 .zchk{display:flex;align-items:center;gap:12px;min-height:52px;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
 .zchk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--trc);cursor:pointer}
@@ -589,6 +589,7 @@ div.zs{cursor:default}
 .w-z .zfab{box-shadow:0 8px 20px var(--zsh)}
 .zask{padding-bottom:12px}.zask ol{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
 .c-ar .zcell{width:130px}.c-pr .zcell{width:200px}.c-cn .zcell{width:130px}
+.zmiss{color:var(--mut);font-style:italic}
 /* kompaktnější tabulky */
 .ztab{font-size:12.5px;border-radius:12px}.ztab th,.ztab td{padding:2px 4px}
 .ztab thead th{font-size:11px;padding:7px 6px}.ztab thead th:first-child{border-top-left-radius:11px}.ztab thead th:last-child{border-top-right-radius:11px}
@@ -1438,26 +1439,38 @@ function zZakHTML(){const L=zb.f.filter(zZak).sort((a,b)=>ZZS.indexOf(a.re)-ZZS.
 // --- portfolio (jako list Portfolio v Excelu) ---
 const ZPIE=['#24661a','#9ccc65','#4c8c2e','#c9e3a8','#16400f','#7cb342','#a8b88f','#dcedc8'];
 const zPct=x=>Math.round(x)+' %';
-function zPie(K){const n=K.length,W=380,H=200,cx=190,cy=100,R=74;
- if(!n)return `<svg viewBox="0 0 ${W} ${H}" class="zpie" role="img" aria-label="Zatím žádný klient"><circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--line)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="zpl">Zatím žádný klient</text></svg>`;
- const P=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)].map(v=>v.toFixed(1));let s=n===1?`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${ZPIE[0]}"/>`:'',l='';
- for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,m=n===1?0:(a0+a1)/2;
-  if(n>1){const[x0,y0]=P(R,a0),[x1,y1]=P(R,a1);s+=`<path d="M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}Z" fill="${ZPIE[i%ZPIE.length]}" stroke="var(--card)" stroke-width="1.5"/>`}
-  let[lx,ly]=P(R+12,m);ly=+ly+(Math.sin(m)<-.5?-12:Math.sin(m)>.5?8:0);const nm=(K[i].co||'Bez názvu').length>16?(K[i].co||'').slice(0,15)+'…':(K[i].co||'Bez názvu'),an=Math.cos(m)>=-.01?'start':'end';
-  l+=`<text x="${lx}" y="${ly}" text-anchor="${an}" class="zpl">${esc(nm)}<tspan x="${lx}" dy="15" class="zpp">${zPct(100/n)}</tspan></text>`}
- return `<svg viewBox="0 0 ${W} ${H}" class="zpie" role="img" aria-label="Podíl klientů v portfoliu">${s}${l}</svg>`}
-function zPortHTML(){const K=zb.f.filter(f=>f.re==='Získáno – klient').sort((a,b)=>zcoll(a.co||'',b.co||'')),n=K.length;
- const J=zb.f.filter(f=>['Má zájem','Schůzka domluvena','Nabídka poslána'].includes(f.re)).sort((a,b)=>ZR.re.indexOf(a.re)-ZR.re.indexOf(b.re)||zcoll(a.co||'',b.co||''));
- const all=n+J.length,pc=n?100/n:0,pa=all?100/all:0;
- const w=n===0?['n','Zatím nemáte žádného klienta','Cíl: aspoň 5 klientů.']:n<=2?['r',`⚠ Pozor: máte jen ${n} ${zKl(n)}!`,`Když jeden odejde, přijdete o ${zPct(pc)} práce. Cíl: aspoň 5 klientů.`]
-  :n<=4?['y',`Máte ${n} ${zKl(n)}`,`Když jeden odejde, přijdete o ${zPct(pc)} práce. Cíl: aspoň 5 klientů.`]:['g','Portfolio je rozložené',`${n} klientů – jeden klient je jen ${zPct(pc)} práce.`];
+// váha klienta = velikost areálu (m²) × počet sečí za rok
+const zArea=s=>{s=nrm(String(s||'')).replace(/(\d)[\s .](?=\d{3}(?!\d))/g,'$1');const m=s.match(/(\d+(?:[.,]\d+)?)\s*(ha|m)?/);if(!m)return 0;const v=parseFloat(m[1].replace(',','.'));return m[2]==='ha'?v*10000:v};
+const zSec=v=>{const n=parseInt(v);return /vic/.test(nrm(String(v||'')))?13:n>0?n:0};
+function zWts(L){const raw=L.map(f=>zArea(f.ar)*zSec(f.sc)),kn=raw.filter(x=>x>0),avg=kn.length?kn.reduce((s,x)=>s+x,0)/kn.length:1;
+ const w=raw.map(x=>x>0?x:avg),tot=w.reduce((s,x)=>s+x,0)||1;return L.map((f,i)=>({f,p:w[i]/tot*100,est:!(raw[i]>0),none:!kn.length}))}
+const zPctS=x=>x>0&&x<1?'<1 %':Math.round(x)+' %';
+const zWork=f=>{const a=zArea(f.ar),s=zSec(f.sc);return a&&s?`${num(a,0)} m² · ${f.sc} ročně`:a?`${num(a,0)} m² · seče?`:s?`m²? · ${f.sc} ročně`:'doplnit'};
+function zPie(S){const R=86,c=100;
+ if(!S.length)return `<svg viewBox="0 0 200 200" class="zpie" role="img" aria-label="Zatím žádný klient"><circle cx="${c}" cy="${c}" r="${R}" fill="var(--line)"/><text x="${c}" y="${c+5}" text-anchor="middle" class="zpl">Zatím žádný klient</text></svg>`;
+ const P=(a)=>[c+R*Math.cos(a),c+R*Math.sin(a)].map(v=>v.toFixed(1));let s='',a0=-Math.PI/2;
+ S.forEach((x,i)=>{const da=x.p/100*2*Math.PI,a1=a0+da,col=ZPIE[i%ZPIE.length];
+  if(da>=2*Math.PI-1e-6)s+=`<circle cx="${c}" cy="${c}" r="${R}" fill="${col}"/>`;
+  else if(da>0){const[x0,y0]=P(a0),[x1,y1]=P(a1);s+=`<path d="M${c} ${c}L${x0} ${y0}A${R} ${R} 0 ${da>Math.PI?1:0} 1 ${x1} ${y1}Z" fill="${col}" stroke="var(--card)" stroke-width="1.5"/>`}a0=a1});
+ return `<svg viewBox="0 0 200 200" class="zpie" role="img" aria-label="Podíl klientů podle množství práce">${s}</svg>
+ <ul class="zleg">${S.map((x,i)=>`<li data-zo="${x.f.id}"><i style="background:${ZPIE[i%ZPIE.length]}"></i><span>${esc(x.f.co||'Bez názvu')}${x.est&&!x.none?' <small>(odhad)</small>':''}</span><b>${zPctS(x.p)}</b></li>`).join('')}</ul>`}
+function zPortHTML(){const K=zb.f.filter(f=>f.re==='Získáno – klient'),n=K.length;
+ const J=zb.f.filter(f=>['Má zájem','Schůzka domluvena','Nabídka poslána'].includes(f.re));
+ const S=zWts(K).sort((a,b)=>b.p-a.p),A=zWts(K.concat(J)),all=A.length,pa={};A.forEach(x=>pa[x.f.id]=x.p);
+ const top=S[0],tp=top?top.p:0,ta=all?Math.max(...A.map(x=>x.p)):0,est=S.filter(x=>x.est).length;
+ const w=n===0?['n','Zatím nemáte žádného klienta','Cíl: aspoň 5 klientů.']
+  :n<=2||tp>=50?['r',n<=2?`⚠ Pozor: máte jen ${n} ${zKl(n)}!`:`⚠ Pozor: ${top.f.co} je ${zPctS(tp)} vaší práce!`,`Když odejde ${top.f.co||'největší klient'}, přijdete o ${zPctS(tp)} práce. Cíl: aspoň 5 klientů a žádný nad 30 %.`]
+  :n<=4||tp>30?['y',n<=4?`Máte ${n} ${zKl(n)}`:`${top.f.co} je ${zPctS(tp)} vaší práce`,`Největší klient ${top.f.co} = ${zPctS(tp)} práce. Cíl: aspoň 5 klientů a žádný nad 30 %.`]
+  :['g','Portfolio je rozložené',`${n} klientů – největší je jen ${zPctS(tp)} práce.`];
  const sum=K.reduce((s,f)=>s+(+f.hod||0),0);
- return `<div class="zhd"><h2>Portfolio</h2></div><p class="zlead">Jak rozložení jsou naši klienti</p>
- <div class="zsum z4"><div class="zs k"><b>${n}</b><span>Klienti</span></div><div class="zs g"><b>${J.length}</b><span>V jednání (zájem, schůzka, nabídka)</span></div><div class="zs n"><b>${n?zPct(pc):'–'}</b><span>Jeden klient =</span></div><div class="zs n"><b>${all?zPct(pa):'–'}</b><span>Kdyby vše vyšlo, jeden =</span></div></div>
+ const note=!n?'':S[0].none?'U klientů zatím chybí velikost areálu a počet sečí, proto mají stejný díl. Doplňte je v detailu firmy nebo v Zakázkách.':est?`U ${est} ${zn(est,'klienta','klientů','klientů')} chybí velikost areálu nebo počet sečí – počítám odhadem. Doplňte je v Zakázkách.`:'';
+ const R=S.map(x=>x.f).concat(J.slice().sort((a,b)=>pa[b.id]-pa[a.id]));
+ return `<div class="zhd"><h2>Portfolio</h2></div><p class="zlead">Podíl podle množství práce: velikost areálu × počet sečí za rok</p>
+ <div class="zsum z4"><div class="zs k"><b>${n}</b><span>Klienti</span></div><div class="zs g"><b>${J.length}</b><span>V jednání (zájem, schůzka, nabídka)</span></div><div class="zs n"><b>${n?zPctS(tp):'–'}</b><span>Největší klient =</span></div><div class="zs n"><b>${all?zPctS(ta):'–'}</b><span>Kdyby vše vyšlo, největší =</span></div></div>
  <div class="zwarn ${w[0]}" role="status"><b>${esc(w[1])}</b>${esc(w[2])}</div>
- <div class="zbox"><h3>Podíl klientů v našem portfoliu</h3>${zPie(K)}${sum?`<p class="zhint">Roční hodnota klientů: <b>${num(sum,0)} Kč</b></p>`:''}</div>
- <h3 class="zh3">Firmy, které neodmítly</h3>${all?`<div class="ztw"><table class="ztab"><thead><tr><th>Firma</th><th>Stav</th><th class="nr">Podíl teď</th><th class="nr">Podíl, kdyby vše vyšlo</th></tr></thead><tbody>
- ${K.concat(J).map(f=>`<tr><th scope="row"><button class="zco" data-zo="${f.id}">${esc(f.co||'Bez názvu')}<small aria-hidden="true">›</small></button></th><td>${ztag('re',f.re)}</td><td class="nr">${f.re==='Získáno – klient'?zPct(pc):'–'}</td><td class="nr">${zPct(pa)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="zempty">Zatím nikdo.</p>'}`}
+ <div class="zbox"><h3>Podíl klientů podle množství práce</h3>${zPie(S)}${note?`<p class="zhint">${esc(note)}</p>`:''}${sum?`<p class="zhint">Roční hodnota klientů: <b>${num(sum,0)} Kč</b></p>`:''}</div>
+ <h3 class="zh3">Firmy, které neodmítly</h3>${all?`<div class="ztw"><table class="ztab"><thead><tr><th>Firma</th><th>Stav</th><th>Práce za rok</th><th class="nr">Podíl teď</th><th class="nr">Podíl, kdyby vše vyšlo</th></tr></thead><tbody>
+ ${R.map(f=>{const s=S.find(x=>x.f===f),wk=zWork(f);return `<tr><th scope="row"><button class="zco" data-zo="${f.id}">${esc(f.co||'Bez názvu')}<small aria-hidden="true">›</small></button></th><td>${ztag('re',f.re)}</td><td class="nw${wk==='doplnit'?' zmiss':''}">${esc(wk)}</td><td class="nr">${s?zPctS(s.p):'–'}</td><td class="nr">${zPctS(pa[f.id])}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="zempty">Zatím nikdo.</p>'}`}
 // --- vyřazené a zpětná vazba ---
 function zOutHTML(){const L=zb.f.filter(f=>f.re==='Nemá zájem – nevolat').sort((a,b)=>(b.pk||'').localeCompare(a.pk||'')||zcoll(a.co||'',b.co||''));
  return `<div class="zhd"><h2>Vyřazené</h2></div><p class="zlead">Firmy, které řekly ne – plní se samo podle Reakce ve Firmách</p>${L.length?`<div class="ztw"><table class="ztab"><thead><tr><th>Společnost</th><th>Region</th><th>Důvod odmítnutí</th><th>Poslední kontakt</th><th>Kdo volal</th><th>Poznámka</th><th></th></tr></thead><tbody>
