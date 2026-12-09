@@ -365,9 +365,9 @@ textarea.code{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;overfl
 /* Zahrabros: bílá, světle a tmavě zelená z loga, lehce černá */
 .w-z{--glass:rgba(255,255,255,.74);--glass-line:rgba(255,255,255,.95);--bg:#f3f7f0;--card:#fff;--line:#dfe8d8;--ink:#131a13;--mut:#5f6e62;--acc:#24661a;--sup:#7cb342;--zl:#e5f2da;--zd:#1b4d13;--zon:#fff;--zsh:rgba(27,77,19,.08);
  --tg:#e4f0da;--tgc:#2b5e20;--tk:#24661a;--tkc:#fff;--ty:#eef0d6;--tyc:#5c6516;--tr:#f5e6e2;--trc:#9e3a2c;--tn:#eef1ec;--tnc:#59645b}
-@media(prefers-color-scheme:dark){.w-z{--glass:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.12);--bg:#0c120d;--card:#151e17;--line:#253228;--ink:#eef5ec;--mut:#9aab9e;--acc:#8fd16a;--sup:#8fd16a;--zl:#203322;--zd:#cdeab8;--zon:#0c120d;--zsh:rgba(0,0,0,.35);
- --tg:#1c321b;--tgc:#a6d98a;--tk:#8fd16a;--tkc:#0c120d;--ty:#2a2e17;--tyc:#cfd88a;--tr:#33201c;--trc:#e9a091;--tn:#20291f;--tnc:#b2beb5}}
 .world.w-z{position:relative;isolation:isolate}
+/* Zahrabros je vždy ve světlé (bílé) variantě */
+.w-z{color-scheme:light}
 .world.w-z::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 105% -5%,rgba(124,179,66,.22),transparent 70%),radial-gradient(60% 40% at -10% 100%,rgba(36,102,26,.13),transparent 70%)}
 .w-z .back{box-shadow:0 2px 10px var(--zsh)}
 .w-z .pill .ic,.w-z .hic{background:linear-gradient(145deg,#9ccc65,#24661a);box-shadow:0 4px 12px rgba(36,102,26,.28),inset 0 1px 0 rgba(255,255,255,.35)}
