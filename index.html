@@ -722,6 +722,7 @@ textarea.txin2{min-height:64px;resize:vertical}
 .bkpres{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px}
 .sheet:has(#bkpfile){background:#fff;color:#131a13;--mut:#5f6e62}
 [data-bkp="now"].ready{background:#7cb342;color:#0c1a0a}
+.txpay{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.txr small{color:var(--mut);font-weight:500}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
 const HEAD=document.head.innerHTML.split('<style')[0];
@@ -2071,6 +2072,16 @@ function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(tx
  <div class="zbox"><h3>Tvoje situace v roce ${txY}</h3>
   <label class="txck"><input type="checkbox" data-xs="st"${T.st?' checked':''}><span><b>Jsem student</b> (SŠ nebo VŠ, denní studium) – podnikání je vedlejší činnost</span></label>
   <label class="fl" for="txm0">Podnikám od měsíce</label><select class="txin2" id="txm0" data-xm="1">${M}</select></div>
+ <div class="zbox txpay"><h3>Co zaplatíš za rok ${txY}</h3>
+  <div class="txr"><span>Daň z příjmů – finanční úřad${T.res<0?' <small>(přeplatek ti vrátí)</small>':''}</span><b>${T.res<0?'+'+txK(-T.res)+' zpět':txK(T.res)}</b></div>
+  <div class="txr"><span>Sociální pojištění – ČSSZ</span><b>${txK(T.sp)}</b></div>
+  <div class="txr"><span>Zdravotní pojištění – zdravotní pojišťovna</span><b>${txK(T.zp)}</b></div>
+  <div class="txr tot"><span>Celkem zaplatíš</span><b>${txK(Math.max(0,T.res)+T.sp+T.zp)}</b></div>
+  ${T.res<0?`<p class="zhint">A finanční úřad ti naopak vrátí <b>${txK(-T.res)}</b> (za brigády).</p>`:''}
+  <h3>Zálohy na další rok (odhad)</h3>
+  <div class="txr"><span>Sociální – měsíčně</span><b>${txK(T.sp?Math.ceil(T.sp/T.mo):0)}</b></div>
+  <div class="txr"><span>Zdravotní – měsíčně</span><b>${txK(T.zp?Math.ceil(T.zp/T.mo):0)}</b></div>
+  <p class="zhint">Zálohy se platí od měsíce po podání přehledů a vycházejí ze zisku za ${txY}.${T.st?' Jako student nemáš povinné minimum – když sociální vychází 0, neplatíš nic.':''} Přesnou výši ti potvrdí ČSSZ a pojišťovna. Daň z příjmů zálohy nemá, dokud ti nevyjde přes 30 000 Kč.</p></div>
  <div class="zbox"><h3>Příloha č. 1 k přiznání · ${txY}</h3>
   <div class="txr"><span><em>ř. 101</em> Příjmy</span><b>${txK(S.p)}</b></div>
   <div class="txr"><span><em>ř. 102</em> Výdaje – ${pu?`paušál ${T.pa} %`:'skutečné'}</span><b>${txK(T.ex)}</b></div>
