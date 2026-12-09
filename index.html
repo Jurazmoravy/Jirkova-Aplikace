@@ -364,9 +364,9 @@ textarea.code{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;overfl
 @media(orientation:landscape) and (max-height:520px){.lock{flex-direction:row;gap:12px 32px;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}.lock .lh{max-width:240px;gap:8px}.lock h2{font-size:24px}.pad{grid-template-columns:repeat(3,52px);gap:8px 20px}.pad button{width:52px;height:52px;font-size:22px}.lk{min-height:40px}}
 /* Zahrabros: bílá, světle a tmavě zelená z loga, lehce černá */
 .w-z{--glass:rgba(255,255,255,.74);--glass-line:rgba(255,255,255,.95);--bg:#f3f7f0;--card:#fff;--line:#dfe8d8;--ink:#131a13;--mut:#5f6e62;--acc:#24661a;--sup:#7cb342;--zl:#e5f2da;--zd:#1b4d13;--zon:#fff;--zsh:rgba(27,77,19,.08);
- --tg:#e2f2d6;--tgc:#245e19;--tk:#24661a;--tkc:#fff;--ty:#fff0d2;--tyc:#8a5600;--tr:#fde3df;--trc:#b0271d;--tn:#eceee9;--tnc:#545e57}
+ --tg:#e4f0da;--tgc:#2b5e20;--tk:#24661a;--tkc:#fff;--ty:#eef0d6;--tyc:#5c6516;--tr:#f5e6e2;--trc:#9e3a2c;--tn:#eef1ec;--tnc:#59645b}
 @media(prefers-color-scheme:dark){.w-z{--glass:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.12);--bg:#0c120d;--card:#151e17;--line:#253228;--ink:#eef5ec;--mut:#9aab9e;--acc:#8fd16a;--sup:#8fd16a;--zl:#203322;--zd:#cdeab8;--zon:#0c120d;--zsh:rgba(0,0,0,.35);
- --tg:#1d3a1b;--tgc:#a6df89;--tk:#8fd16a;--tkc:#0c120d;--ty:#3a2e12;--tyc:#f3c46b;--tr:#3d1a17;--trc:#ff9b90;--tn:#232b25;--tnc:#b2beb5}}
+ --tg:#1c321b;--tgc:#a6d98a;--tk:#8fd16a;--tkc:#0c120d;--ty:#2a2e17;--tyc:#cfd88a;--tr:#33201c;--trc:#e9a091;--tn:#20291f;--tnc:#b2beb5}}
 .world.w-z{position:relative;isolation:isolate}
 .world.w-z::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 105% -5%,rgba(124,179,66,.22),transparent 70%),radial-gradient(60% 40% at -10% 100%,rgba(36,102,26,.13),transparent 70%)}
 .w-z .back{box-shadow:0 2px 10px var(--zsh)}
@@ -574,6 +574,19 @@ div.zs{cursor:default}
 .zpo{min-width:160px;max-width:240px;font-size:13px;color:var(--mut)}
 .zpie{display:block;width:100%;height:auto;margin:4px 0 0}.zpl{font-size:13px;font-weight:700;fill:var(--ink)}.zpp{font-weight:500;fill:var(--mut)}
 .zwarn b{display:block;font-size:17px;margin-bottom:2px}
+.zchk{display:flex;align-items:center;gap:12px;min-height:52px;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+.zchk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--trc);cursor:pointer}
+.zchk span{display:flex;flex-direction:column;font-weight:750;font-size:16px;line-height:1.25}.zchk small{font-weight:500;font-size:12.5px;color:var(--mut)}
+.zchk.on{border-color:var(--trc);background:var(--tr)}.zchk.on span{color:var(--trc)}
+/* klidnější vzhled: méně barev, víc bílé */
+.w-z .zsum{gap:7px}.w-z .zsum .zs{min-height:56px;padding:7px 11px;box-shadow:none}
+.w-z .zs b{font-size:19px;color:var(--ink)}.w-z .zs span{font-size:11.5px}
+.w-z .zs.r b{color:var(--trc)}
+.w-z .zs.on{background:var(--acc);border-color:var(--acc);box-shadow:none}.w-z .zs.on b,.w-z .zs.on span{color:var(--zon)}
+.znag{background:var(--card);border:1px solid var(--line);color:var(--ink);min-height:48px;padding:8px 12px;border-radius:14px}
+.znag svg{color:var(--acc);width:20px;height:20px}.znag b{font-size:14px}.znag small{font-size:12px;color:var(--mut);opacity:1}
+.w-z .zwarn{border-radius:16px}
+.w-z .zfab{box-shadow:0 8px 20px var(--zsh)}
 /* kompaktnější tabulky */
 .ztab{font-size:12.5px;border-radius:12px}.ztab th,.ztab td{padding:2px 4px}
 .ztab thead th{font-size:11px;padding:7px 6px}.ztab thead th:first-child{border-top-left-radius:11px}.ztab thead th:last-child{border-top-right-radius:11px}
@@ -1342,7 +1355,7 @@ const ztag=(k,v)=>v?`<span class="zt ${zcls(k,v)}">${esc(v)}</span>`:'';
 const zdays=s=>s?Math.round((Date.parse(s+'T12:00:00')-Date.parse(today()+'T12:00:00'))/864e5):null;
 const zadd=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const zAct=f=>f.re!=='Nemá zájem – nevolat'&&f.re!=='Získáno – klient';
-const zDev=f=>/^\s*⚠️?\s*developersk[yý] park/i.test(f.inf||'');
+const zDev=f=>typeof f.dp==='boolean'?f.dp:/^\s*⚠️?\s*developersk[yý] park/i.test(f.inf||'');
 const zcoll=new Intl.Collator('cs').compare;
 const zPhone=s=>{const m=String(s||'').match(/\+?\d[\d \-\/]{7,}\d/);return m?m[0].replace(/[^\d+]/g,''):''};
 const zMail=s=>{const m=String(s||'').match(/[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}/i);return m?m[0]:''};
@@ -1395,7 +1408,7 @@ const zTa=(k,l,f)=>`<label class="fl" for="zi-${k}">${l}</label><textarea class=
 const zDl2=(k,l,f)=>`<label class="fl" for="zd-${k}">${l}</label>${k==='vel'?zVs(f,1):zDs(k,f,1)}`;
 function zDetHTML(){const f=zb.f.find(x=>x.id===zOpen);if(!f)return null;const ph=zPhone(f.tel),em=zMail(f.tel);
  return `<div class="zbar"><button class="zbk" data-z="back">${BACK}<span>Zpět</span></button><span class="zsaved" id="zsaved" aria-live="polite"></span><button class="zbk zred" data-zdel="${f.id}">${ZI.trash}<span>Smazat</span></button></div>
- <input class="zname" data-zi="co" value="${esc(f.co)}" placeholder="Název firmy" maxlength="120" aria-label="Společnost" autocomplete="off">${zDev(f)?'<div class="zdev">⚠ Developerský park – řeší správce parku</div>':''}
+ <input class="zname" data-zi="co" value="${esc(f.co)}" placeholder="Název firmy" maxlength="120" aria-label="Společnost" autocomplete="off"><label class="zchk${zDev(f)?' on':''}"><input type="checkbox" data-zdp="${f.id}"${zDev(f)?' checked':''}><span>Developerský park<small>${zDev(f)?'Řeší správce parku – v tabulce červeně':'Firma se v tabulce zvýrazní červeně'}</small></span></label>
  <div class="zqa">${ph?`<a class="zqb pri" href="tel:${esc(ph)}">${ZI.call}<span>Zavolat</span></a>`:''}${em?`<a class="zqb" href="mailto:${esc(em)}">${ZI.mail}<span>E-mail</span></a>`:''}${f.adr?`<a class="zqb" href="${esc(zMap(f.adr))}" target="_blank" rel="noopener">${ZI.map}<span>Mapa</span></a>`:''}</div>
  <section class="zbox"><h3>Kontakt</h3>${zIn('os','Kontaktní osoba',f)}${zIn('tel','Kontakt (telefon, e-mail)',f,'tel')}${zIn('adr','Adresa',f)}${zDl2('reg','Region',f)}</section>
  <section class="zbox"><h3>Stav</h3>${zDl2('re','Reakce',f)}${zDl2('du','Důvod odmítnutí',f)}${zDl2('zv','Zvedl telefon?',f)}${zDl2('sa','Šance',f)}${zDl2('kdo','Kdo má na starost',f)}</section>
@@ -1408,7 +1421,7 @@ function zField(k,v,id){const f=zb&&zb.f.find(x=>x.id===(id||zOpen));if(!f)retur
  if(k==='hod'){const n=pAmt(String(v).replace(/[^\d,.\-]/g,''));f.hod=String(v).trim()&&isFinite(n)?Math.abs(n):''}else f[k]=v;f.u=Date.now();
  const s=document.getElementById('zsaved');if(s)s.textContent='Ukládám…';zPersist().then(ok=>{const s=document.getElementById('zsaved');if(s)s.textContent=ok?'Uloženo ✓':'Neuloženo!';if(!ok)toast('Uložení se nepovedlo')})}
 // --- portfolio (jako list Portfolio v Excelu) ---
-const ZPIE=['#2f7ed8','#e0592a','#4c9a2a','#f2b134','#7b5cd6','#1fa3a3','#d6457a','#8a94a6'];
+const ZPIE=['#24661a','#9ccc65','#4c8c2e','#c9e3a8','#16400f','#7cb342','#a8b88f','#dcedc8'];
 const zPct=x=>Math.round(x)+' %';
 function zPie(K){const n=K.length,W=380,H=200,cx=190,cy=100,R=74;
  if(!n)return `<svg viewBox="0 0 ${W} ${H}" class="zpie" role="img" aria-label="Zatím žádný klient"><circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--line)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="zpl">Zatím žádný klient</text></svg>`;
@@ -1773,6 +1786,7 @@ document.addEventListener('change',e=>{if(!unlocked)return;const t=e.target;if(t
  if(t.dataset&&t.dataset.zi&&t.type==='date'){zField(t.dataset.zi,t.value);return}
  if(t.dataset&&t.dataset.zc&&t.type==='date'){zField(t.dataset.zc,t.value,t.dataset.id);const f=zb.f.find(x=>x.id===t.dataset.id);if(f&&t.dataset.zc==='td')t.className='zcell'+zTdc(f);return}
  if(t.dataset&&t.dataset.zd&&zb){zSetF(t);return}
+ if(t.dataset&&t.dataset.zdp&&zb){const f=zb.f.find(x=>x.id===t.dataset.zdp);if(f){f.dp=t.checked;f.u=Date.now();zPersist().then(ok=>{if(!ok)toast('Uložení se nepovedlo')});zRe()}return}
  if(t.id==='zxfile'||t.id==='zjfile'){const f=t.files&&t.files[0];t.value='';if(t.id==='zxfile')zImportXlsx(f);else zImportJson(f)}});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('article[data-zo]')){e.preventDefault();e.target.click()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
