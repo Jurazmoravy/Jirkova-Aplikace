@@ -1,0 +1,2 @@
+Czech language data for Tesseract (tesseract.js-data ces 1.0.0, 4.0.0_best_int).
+License: MIT (package) / Apache-2.0 (tessdata_best). Source: https://github.com/naptha/tessdata
