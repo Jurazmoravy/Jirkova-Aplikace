@@ -723,6 +723,8 @@ textarea.txin2{min-height:64px;resize:vertical}
 .sheet:has(#bkpfile){background:#fff;color:#131a13;--mut:#5f6e62}
 [data-bkp="now"].ready{background:#7cb342;color:#0c1a0a}
 .txpay{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.txr small{color:var(--mut);font-weight:500}
+.txgo{margin:0 0 10px}.txfun{text-align:center;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 14%,var(--card,#fff)),var(--card,#fff));border-color:var(--acc)}.txfunl{margin:4px 0 0;color:var(--mut);font-size:14px}.txfunv{margin:2px 0 4px;font-size:34px;font-weight:800;letter-spacing:-.02em}.txfuns{margin:0;font-size:13px;color:var(--mut)}.txfung{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.txfung div{padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.txfung b{display:block;font-size:17px}.txfung span{font-size:12.5px;color:var(--mut)}
+.lock .fidb{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
 </style></head><body><div class="sb"></div><div id="app"></div><script id="data" type="application/json"></script><script id="main">
 {
 const HEAD=document.head.innerHTML.split('<style')[0];
@@ -747,6 +749,7 @@ let art=null,timer=null,sheet=null;
 
 /* ---------- PIN zámek ---------- */
 const PK='jiri-pin',WK='jiri-pin-wait',LEN=4;
+const FID_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9.5 16.5a4 4 0 0 0 5 0"/></svg>';
 const RK='jiri-reset';
 let pinRec=LS.get(PK),unlocked=false,mode=pinRec?'enter':'set',entry='',first='',busy=false,hiddenAt=0,msg='',changing=false,rtok=null,sentAt=0,codeFails=0;
 {const r=LS.get(RK);if(r&&pinRec&&Date.now()-r.at<600000){rtok=r.t;sentAt=r.at;mode='code'}else LS.del(RK)}
@@ -763,7 +766,7 @@ async function hashPin(pin,salt){const s=window.crypto&&crypto.subtle;
  let h=2166136261;for(const c of salt+pin){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 'f'+(h>>>0).toString(16)}
 function lockView(){const T={set:[changing?'Nový PIN':'Nastav si PIN','Čtyři číslice. Budeš je zadávat při každém otevření aplikace.'],confirm:['Zadej PIN znovu','Pro kontrolu ještě jednou.'],enter:['Jiřího život','Zadej PIN'],reset:['Zapomenutý PIN','Pošleme ti na e-mail šestimístný kód. Tvoje data zůstanou zachovaná.'],code:['Kód z e-mailu','Zadej šestimístný kód z e-mailu. Platí 10 minut.']}[mode];
  const n=need();let links='';
- if(mode==='enter')links='<button class="lk" data-lk="forgot">Zapomněl jsem PIN</button>';
+ if(mode==='enter')links=(fidRec()?`<button class="btn fidb" data-lk="fid">${FID_IC}<span>Odemknout přes Face ID</span></button>`:'')+'<button class="lk" data-lk="forgot">Zapomněl jsem PIN</button>';
  else if(mode==='set'&&changing)links='<button class="lk" data-lk="cancel">Zrušit změnu PINu</button>';
  else if(mode==='reset'||mode==='code')links=`<div class="lrow">${mode==='code'?'<button class="lk" data-lk="send">Poslat kód znovu</button>':''}<button class="lk" data-lk="back">Zpět na PIN</button></div>`;
  const pad=mode==='reset'?'<button class="btn pri" data-lk="send">Poslat kód na e-mail</button>'
@@ -778,14 +781,40 @@ async function key(k){if(busy||unlocked||mode==='reset')return;if(k==='del'){ent
  busy=true;const e=entry;entry='';
  try{
   if(mode==='set'){first=e;mode='confirm';msg='';lockView()}
-  else if(mode==='confirm'){if(e===first){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));pinRec={s:salt,h:await hashPin(e,salt)};LS.set(PK,pinRec);LS.del(WK);first='';await bankOnPin(e,true);await zbOnPin(e,true);await txOnPin(e,true);const was=changing;changing=false;open();if(was)toast('PIN změněn')}else{first='';mode='set';msg='';lockView();dots(true);say('PINy se neshodovaly. Zadej nový PIN znovu.')}}
+  else if(mode==='confirm'){if(e===first){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));pinRec={s:salt,h:await hashPin(e,salt)};LS.set(PK,pinRec);LS.del(WK);LS.del(FK);LS.del(FK+'-p');curPin=e;first='';await bankOnPin(e,true);await zbOnPin(e,true);await txOnPin(e,true);const was=changing;changing=false;open();if(was)toast('PIN změněn')}else{first='';mode='set';msg='';lockView();dots(true);say('PINy se neshodovaly. Zadej nový PIN znovu.')}}
   else if(mode==='code'){const r=await api({action:'verify',token:rtok,code:e});
    if(r.ok){setTok(null);mode='set';msg='Kód sedí. Nastav si nový PIN, data zůstala zachovaná.';lockView()}
    else{codeFails++;dots(true);if(r.error==='expired'||r.error==='bad'||codeFails>=5){setTok(null);mode='reset';codeFails=0;msg=r.error==='expired'?'Kód vypršel. Pošli si nový.':'Příliš mnoho špatných pokusů. Pošli si nový kód.';lockView()}else say(r.error==='network'?'Nepodařilo se spojit se serverem. Jsi připojený k internetu?':'Kód nesedí. Zkus to znovu.')}}
-  else{if(await hashPin(e,pinRec.s)===pinRec.h){LS.del(WK);await bankOnPin(e,false);await zbOnPin(e,false);await txOnPin(e,false);open()}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
+  else{if(await pinOk(e)){}else{w.f++;if(w.f>=5)w.u=Date.now()+Math.min(30000*2**(w.f-5),3600000);LS.set(WK,w);dots(true);say(w.f>=5?`Špatný PIN. Další pokus za ${Math.round((w.u-Date.now())/1000)} s.`:'Špatný PIN. Zkus to znovu.')}}
  }finally{busy=false}}
+async function pinOk(e){if(await hashPin(e,pinRec.s)!==pinRec.h)return false;LS.del(WK);curPin=e;await bankOnPin(e,false);await zbOnPin(e,false);await txOnPin(e,false);open();return true}
+/* ---------- Face ID (passkey + PRF: PIN je zašifrovaný klíčem, který vydá jen Face ID) ---------- */
+const FK='jiri-fid';let curPin=null,fidAsked=false;
+const ub64=x=>unb64(x);
+const fidRec=()=>{const r=LS.get(FK);return r&&pinRec&&r.h===pinRec.h&&r.c?r:null};
+async function fidKey(sec){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',sec),'AES-GCM',false,['encrypt','decrypt'])}
+async function fidGet(r){const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(r.id)}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:ub64(r.s)}}}}});
+ const p=c&&c.getClientExtensionResults().prf;return p&&p.results&&p.results.first}
+async function fidWrap(r,sec){const iv=crypto.getRandomValues(new Uint8Array(12));r.iv=b64(iv);r.c=b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await fidKey(sec),new TextEncoder().encode(curPin)));LS.set(FK,r);LS.del(FK+'-p')}
+async function fidEnable(){if(!curPin||!pinRec)throw new Error('pin');if(!window.PublicKeyCredential||!navigator.credentials||!window.crypto||!crypto.subtle)throw new Error('noprf');
+ const pend=LS.get(FK+'-p');if(pend&&pend.h===pinRec.h){const sec=await fidGet(pend);if(!sec)throw new Error('noprf');return fidWrap(pend,sec)}
+ const salt=crypto.getRandomValues(new Uint8Array(32));
+ const c=await navigator.credentials.create({publicKey:{rp:{name:'Jiřího život',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Jiří',displayName:'Jiří'},challenge:crypto.getRandomValues(new Uint8Array(32)),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+ const ex=c.getClientExtensionResults().prf||{},r={id:b64(c.rawId),s:b64(salt),h:pinRec.h};
+ if(ex.results&&ex.results.first)return fidWrap(r,ex.results.first);
+ if(ex.enabled===false)throw new Error('noprf');
+ LS.set(FK+'-p',r);let sec;try{sec=await fidGet(r)}catch(err){if(err&&err.name==='NotAllowedError')throw new Error('again');throw err}
+ if(!sec)throw new Error('noprf');return fidWrap(r,sec)}
+async function fidUnlock(auto){const r=fidRec();if(!r||busy||unlocked||mode!=='enter')return;if(auto){if(fidAsked)return;fidAsked=true}busy=true;let ok=false;
+ try{const w=LS.get(WK)||{f:0,u:0};const sec=await fidGet(r);if(sec){const pin=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(r.iv)},await fidKey(sec),ub64(r.c)));busy=false;ok=await pinOk(pin)}}catch(_){}
+ finally{busy=false}if(!ok&&!unlocked&&!auto)say('Face ID se nepovedlo. Zadej PIN.')}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.fid||!unlocked)return;
+ if(!t.checked){LS.del(FK);LS.del(FK+'-p');toast('Face ID vypnuto');return}
+ t.disabled=true;try{await fidEnable();toast('Face ID zapnuto ✓')}catch(err){t.checked=false;const m=err&&err.message;
+  toast(m==='again'?'Ještě jednou zaškrtni Face ID – tím zapnutí dokončíš.':m==='noprf'||(err&&err.name==='NotSupportedError')?'Tenhle telefon Face ID pro aplikaci z plochy neumí (potřeba iOS 18 nebo novější).':m==='pin'?'Zamkni aplikaci, odemkni PINem a zkus to znovu.':err&&err.name==='NotAllowedError'?'Face ID zrušeno.':'Face ID se nepodařilo zapnout.')}
+ finally{t.disabled=false}});
 function open(){unlocked=true;msg='';mode='enter';route();setTimeout(bkpDaily,1500)}
-function lock(){if(!pinRec)return;unlocked=false;bankForget();zbForget();txForget();bkpForget();mode='enter';entry='';msg='';closeSheet();route()}
+function lock(){if(!pinRec)return;unlocked=false;curPin=null;fidAsked=false;bankForget();zbForget();txForget();bkpForget();mode='enter';entry='';msg='';closeSheet();route();setTimeout(()=>fidUnlock(true),350)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(unlocked&&Date.now()-hiddenAt>(document.getElementById('scw')?900000:60000))lock();else if(unlocked&&document.getElementById('nlist'))loadNews(false);else if(unlocked&&document.getElementById('kw'))loadKr(false)});
 
 /* ---------- Obrázky ---------- */
@@ -2066,12 +2095,10 @@ function txTax(S,y){const pa=+tx.s.pa||60,cap=pa*20000,pau=Math.min(S.p*pa/100,c
  let sp,zp;if(st){sp=base>lim?Math.ceil(Math.max(base/2,Math.ceil(.11*av)*mo)*.292):0;zp=Math.ceil(Math.round(base/2*13.5)/100)}
  else{sp=Math.ceil(Math.max(base/2,Math.ceil((TXHL[y]||.4)*av)*mo)*.292);zp=Math.ceil(Math.max(base/2,Math.ceil(.5*av)*mo)*.135)}
  return{pa,cap,pau:Math.round(pau*100)/100,use,ex:Math.round(ex*100)/100,base:Math.round(base*100)/100,s6,zd,dan,sl,k,zal,bz,res,st,m0,mo,lim,sp,zp}}
-function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(txY),W=txWork(txY+1),M=TXMN.map((m,i)=>`<option value="${i+1}"${T.m0===i+1?' selected':''}>${m}</option>`).join('');
+function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(txY),txFirst=!T.st&&T.m0===1&&!J.a&&!J.b,W=txWork(txY+1),M=TXMN.map((m,i)=>`<option value="${i+1}"${T.m0===i+1?' selected':''}>${m}</option>`).join('');
  const ji=(k,l,ph)=>`<label class="fl" for="txj${k}">${l}</label><input class="txin2" id="txj${k}" data-xj="${k}" inputmode="decimal" placeholder="${ph}" value="${J[k]===''||!J[k]?'':esc(txAv(+J[k]))}">`;
  return`<div class="zhd"><h2>Daně</h2></div>${txYrHTML()}
- <div class="zbox"><h3>Tvoje situace v roce ${txY}</h3>
-  <label class="txck"><input type="checkbox" data-xs="st"${T.st?' checked':''}><span><b>Jsem student</b> (SŠ nebo VŠ, denní studium) – podnikání je vedlejší činnost</span></label>
-  <label class="fl" for="txm0">Podnikám od měsíce</label><select class="txin2" id="txm0" data-xm="1">${M}</select></div>
+${txFirst?`<p class="zhint txgo">Začátek podnikání, studium a brigády vyplníš <b>úplně dole</b> ↓</p>`:''}
  <div class="zbox txpay"><h3>Co zaplatíš za rok ${txY}</h3>
   <div class="txr"><span>Daň z příjmů – finanční úřad${T.res<0?' <small>(přeplatek ti vrátí)</small>':''}</span><b>${T.res<0?'+'+txK(-T.res)+' zpět':txK(T.res)}</b></div>
   <div class="txr"><span>Sociální pojištění – ČSSZ</span><b>${txK(T.sp)}</b></div>
@@ -2091,11 +2118,6 @@ function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(tx
   <div class="txr${pu?'':' on'}"><span>Skutečné výdaje (doklady)</span><b>${txK(S.v)}</b></div>
   <div class="txr${pu?' on':''}"><span>Paušál ${T.pa} %${S.p*T.pa/100>T.cap?` (strop ${txK(T.cap)})`:''}</span><b>${txK(T.pau)}</b></div>
   <p class="zhint">${S.p?`Výhodnější je <b>${pu?'paušál':'uplatnit skutečné výdaje'}</b> – vyjde nižší zisk, a tedy nižší daň i pojištění.${pu?' Při paušálu se doklady o výdajích k přiznání nepřikládají, ale nech si je pro přehled.':' Doklady pak musíš schovat.'}`:'Až budeš mít příjmy, ukáže se tu, co se vyplatí víc.'}</p></div>
- <div class="zbox"><h3>Brigády a zaměstnání ${txY}</h3>
-  <p class="zhint">Každý zaměstnavatel ti dá jedno potvrzení (o příjmech ze závislé činnosti, nebo o příjmech zdaněných srážkovou daní). Opiš z nich čísla sem.</p>
-  ${ji('a','Potvrzení o zdanitelných příjmech ze závislé činnosti – úhrn příjmů (sečti všechna taková potvrzení)','např. 50 000')}${ji('az','… úhrn sražených záloh na daň (z těch potvrzení)','většinou 0')}
-  ${ji('b','Potvrzení o příjmech zdaněných srážkovou daní – příjmy','např. 40 000')}${ji('bz','… sražená daň 15 %',J.b?'odhad '+txAv(Math.round(J.b*.15)):'15 % z příjmu')}
-  <p class="zhint">Příjmy se srážkovou daní se vyplatí do přiznání zahrnout – sražených 15 % ti finanční úřad vrátí, pokud ti po slevě vyjde nižší daň.</p></div>
  <div class="zbox"><h3>Daň z příjmů ${txY}</h3>
   <div class="txr"><span>Zisk z podnikání (§ 7)</span><b>${txK(T.base)}</b></div>
   <div class="txr"><span>Příjmy z brigád a zaměstnání (§ 6)</span><b>${txK(T.s6)}</b></div>
@@ -2119,11 +2141,26 @@ function txTaxHTML(){const S=txSum(txY),T=txTax(S,txY),pu=T.use==='p',J=txJob(tx
   <button type="button" class="zbtn zfull" data-xa="zip">${TXI.up}<span>Vše za ${txY} (ZIP: tabulka, souhrn, fotky)</span></button>
   <button type="button" class="zbtn zfull" data-xa="csv">${TXI.docs}<span>Jen tabulka dokladů (Excel)</span></button>
   <p class="zhint">Soubory obsahují tvoje doklady – posílej je jen své účetní a ukládej bezpečně.</p></div>
+ <div class="zbox"><h3>Tvoje údaje · ${txY}</h3>
+  <label class="txck"><input type="checkbox" data-xs="st"${T.st?' checked':''}><span><b>Jsem student</b> (SŠ nebo VŠ, denní studium) – podnikání je vedlejší činnost</span></label>
+  <label class="fl" for="txm0">Podnikám od měsíce</label><select class="txin2" id="txm0" data-xm="1">${M}</select></div>
+ <div class="zbox"><h3>Brigády a zaměstnání ${txY}</h3>
+  <p class="zhint">Každý zaměstnavatel ti dá jedno potvrzení (o příjmech ze závislé činnosti, nebo o příjmech zdaněných srážkovou daní). Opiš z nich čísla sem.</p>
+  ${ji('a','Potvrzení o zdanitelných příjmech ze závislé činnosti – úhrn příjmů (sečti všechna taková potvrzení)','např. 50 000')}${ji('az','… úhrn sražených záloh na daň (z těch potvrzení)','většinou 0')}
+  ${ji('b','Potvrzení o příjmech zdaněných srážkovou daní – příjmy','např. 40 000')}${ji('bz','… sražená daň 15 %',J.b?'odhad '+txAv(Math.round(J.b*.15)):'15 % z příjmu')}
+  <p class="zhint">Příjmy se srážkovou daní se vyplatí do přiznání zahrnout – sražených 15 % ti finanční úřad vrátí, pokud ti po slevě vyjde nižší daň.</p></div>
  <div class="zbox"><h3>Nastavení</h3>
   <label class="fl" for="txpa">Paušální výdaje</label><select class="txin2" id="txpa" data-xs="pa">${TXPA.map(([v,l])=>`<option value="${v}"${+tx.s.pa===v?' selected':''}>${l}</option>`).join('')}</select>
   <label class="fl" for="txsl">Sleva na poplatníka (Kč za rok)</label><input class="txin2" id="txsl" data-xs="sl" inputmode="numeric" value="${esc(tx.s.sl)}">
   <h3>Záloha</h3><p class="zhint">Doklady jsou jen v tomhle telefonu. Občas si ulož zálohu (např. do Souborů nebo na iCloud Drive).</p>
-  <div class="txrow"><button type="button" class="zbtn" data-xa="bak">Uložit zálohu</button><button type="button" class="zbtn" data-xa="res">Obnovit ze zálohy</button></div></div>`}
+  <div class="txrow"><button type="button" class="zbtn" data-xa="bak">Uložit zálohu</button><button type="button" class="zbtn" data-xa="res">Obnovit ze zálohy</button></div>
+  <h3>Face ID</h3><label class="txck"><input type="checkbox" data-fid="1"${fidRec()?' checked':''}><span><b>Odemykat aplikaci přes Face ID</b> – PIN zůstává jako záloha, kdyby obličej nešel.</span></label></div>
+ ${txFun(S,J,T)}`}
+function txFun(S,J,T){const tot=Math.round(S.p+(+J.a||0)+(+J.b||0));if(!tot)return'';const days=Math.max(1,Math.round((Math.min(Date.now(),new Date(txY,11,31,23,59).getTime())-new Date(txY,T.m0-1,1).getTime())/864e5)),mo=Math.max(1,Math.min(T.mo,new Date().getFullYear()===txY?new Date().getMonth()+2-T.m0:T.mo));
+ return`<div class="zbox txfun"><h3>🎉 Fun fact</h3><p class="txfunl">Za rok ${txY} ti celkem přišlo</p><p class="txfunv">${txK(tot)}</p>
+  <p class="txfuns">podnikání ${txK(S.p)} + brigády ${txK((+J.a||0)+(+J.b||0))} – hrubě, nic odečteno</p>
+  <div class="txfung"><div><b>${txK(Math.round(tot/days))}</b><span>za každý den</span></div><div><b>${txK(Math.round(tot/mo))}</b><span>průměrně za měsíc</span></div></div>
+  <p class="zhint">Jen pro radost – do přiznání se nic z tohohle nepíše.</p></div>`}
 async function renderTx(){const w=document.getElementById('tw'),nav=document.getElementById('tnav');if(!w)return;await txLoad();if(!document.getElementById('tw'))return;
  if(txBad||!txIK){w.innerHTML='<p class="zempty">Doklady se nepodařilo odemknout. Zamkni aplikaci a zadej PIN znovu.</p>';nav.hidden=true;return}
  if(txView==='det'&&!txE)txView='home';const det=txView==='det';w.closest('main').classList.toggle('zsub',det);nav.hidden=det;
@@ -2357,6 +2394,7 @@ app.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){if(e
   if(a==='cancel'){changing=false;unlocked=true;route()}
   else if(a==='forgot'){mode=rtok?'code':'reset';entry='';lockView()}
   else if(a==='send')sendCode();
+  else if(a==='fid')fidUnlock(false);
   else if(a==='back'){mode='enter';entry='';lockView()}
   return}
  if(!unlocked)return;
@@ -2400,7 +2438,7 @@ app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.m
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 window.addEventListener('hashchange',route);
-route();
+route();if(!unlocked&&mode==='enter')setTimeout(()=>fidUnlock(true),400);
 if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
 }
 </script></body></html>
